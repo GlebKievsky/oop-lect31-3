@@ -1,0 +1,4015 @@
+<!doctype html>
+<html lang="uk" data-theme="light">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>IDEF0 та DFD — інтерактивний конспект з системного аналізу</title>
+    <meta
+      name="description"
+      content="Інтерактивний навчальний матеріал про нотації функціонального моделювання IDEF0 та діаграми потоків даних DFD. Теорія простою мовою + практика на прикладі сервісу доставки їжі."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Unbounded:wght@400;500;700;900&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&family=IBM+Plex+Mono:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      /* ============================================================
+   ДИЗАЙН-СИСТЕМА  —  "інженерне креслення × сучасний конспект"
+   Сигнатура: міліметрівка-сітка + функціональна ICOM-палітра
+   ============================================================ */
+
+      :root {
+        /* ICOM — функціональні кольори (спільні для тем, трохи різні) */
+        --i: #0e8f8a; /* Input — вхід */
+        --c: #c98a00; /* Control — керування */
+        --o: #d9503f; /* Output — вихід */
+        --m: #7a5cd0; /* Mechanism — механізм */
+
+        /* світла тема (за замовчуванням) */
+        --bg: #e7e9e0;
+        --bg2: #f5f6f0;
+        --bg3: #fbfbf6;
+        --ink: #191b14;
+        --ink2: #3f4237;
+        --muted: #6b6f60;
+        --line: #c9ccbd;
+        --line2: #dadccf;
+        --grid: rgba(25, 27, 20, 0.055);
+        --grid2: rgba(25, 27, 20, 0.1);
+        --accent: var(--o);
+        --card-shadow:
+          0 1px 2px rgba(30, 33, 22, 0.05),
+          0 10px 30px -12px rgba(30, 33, 22, 0.14);
+        --bulb-sky: radial-gradient(
+          120% 120% at 70% 15%,
+          #fff6de 0%,
+          #f7f3e6 40%,
+          transparent 75%
+        );
+        --code-bg: #efefe7;
+        color-scheme: light;
+      }
+      [data-theme="dark"] {
+        --i: #2cc6c0;
+        --c: #ebbb43;
+        --o: #f2745f;
+        --m: #ac8ff3;
+        --bg: #0e100b;
+        --bg2: #15180f;
+        --bg3: #1b1e15;
+        --ink: #eaebe0;
+        --ink2: #bcbfb0;
+        --muted: #868a78;
+        --line: #2c3123;
+        --line2: #242819;
+        --grid: rgba(235, 237, 225, 0.05);
+        --grid2: rgba(235, 237, 225, 0.09);
+        --accent: var(--o);
+        --card-shadow:
+          0 1px 2px rgba(0, 0, 0, 0.5), 0 16px 40px -18px rgba(0, 0, 0, 0.7);
+        --bulb-sky: radial-gradient(
+          120% 120% at 70% 15%,
+          rgba(255, 225, 140, 0.1) 0%,
+          transparent 70%
+        );
+        --code-bg: #12140d;
+        color-scheme: dark;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+      html {
+        scroll-behavior: smooth;
+      }
+      @media (prefers-reduced-motion: reduce) {
+        html {
+          scroll-behavior: auto;
+        }
+      }
+
+      body {
+        margin: 0;
+        font-family: "IBM Plex Sans", system-ui, sans-serif;
+        color: var(--ink);
+        background: var(--bg);
+        line-height: 1.62;
+        -webkit-font-smoothing: antialiased;
+        overflow-x: hidden;
+      }
+      /* сітка-міліметрівка як фонова текстура */
+      body::before {
+        content: "";
+        position: fixed;
+        inset: 0;
+        z-index: -2;
+        background-color: var(--bg);
+        background-image:
+          linear-gradient(var(--grid) 1px, transparent 1px),
+          linear-gradient(90deg, var(--grid) 1px, transparent 1px),
+          linear-gradient(var(--grid2) 1px, transparent 1px),
+          linear-gradient(90deg, var(--grid2) 1px, transparent 1px);
+        background-size:
+          22px 22px,
+          22px 22px,
+          110px 110px,
+          110px 110px;
+        transition: background-color 0.5s ease;
+      }
+      body::after {
+        content: "";
+        position: fixed;
+        inset: 0;
+        z-index: -1;
+        pointer-events: none;
+        background: radial-gradient(
+          80% 55% at 50% -5%,
+          color-mix(in srgb, var(--o) 12%, transparent),
+          transparent 60%
+        );
+        opacity: 0.6;
+        transition: opacity 0.5s ease;
+      }
+
+      .theme-anim {
+        transition:
+          background-color 0.5s ease,
+          color 0.45s ease;
+      }
+      .theme-anim * {
+        transition:
+          background-color 0.5s ease,
+          color 0.45s ease,
+          border-color 0.5s ease,
+          fill 0.45s ease,
+          stroke 0.45s ease;
+      }
+      /* елементи з власними transition (нижче в коді) перекривають цей універсальний і зберігають свою анімацію */
+
+      /* ---- типографіка ---- */
+      h1,
+      h2,
+      h3,
+      h4 {
+        font-family: "Unbounded", sans-serif;
+        font-weight: 700;
+        line-height: 1.12;
+        letter-spacing: -0.01em;
+        margin: 0;
+      }
+      .mono {
+        font-family: "IBM Plex Mono", monospace;
+      }
+      .eyebrow {
+        font-family: "IBM Plex Mono", monospace;
+        font-size: 0.72rem;
+        letter-spacing: 0.28em;
+        text-transform: uppercase;
+        color: var(--muted);
+        font-weight: 500;
+      }
+      a {
+        color: var(--o);
+        text-decoration: none;
+      }
+      a:hover {
+        text-decoration: underline;
+      }
+
+      /* ---- контейнер / секції ---- */
+      .wrap {
+        max-width: 1080px;
+        margin: 0 auto;
+        padding: 0 24px;
+      }
+      .band {
+        padding: 96px 0;
+        position: relative;
+      }
+      .band + .band {
+        border-top: 1px dashed var(--line);
+      }
+      @media (max-width: 640px) {
+        .band {
+          padding: 64px 0;
+        }
+      }
+
+      .sec-head {
+        margin-bottom: 40px;
+        max-width: 760px;
+      }
+      .sec-head .eyebrow {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 16px;
+      }
+      .sec-head .eyebrow::before {
+        content: "";
+        width: 26px;
+        height: 1px;
+        background: var(--accent);
+      }
+      .sec-head h2 {
+        font-size: clamp(1.7rem, 4.4vw, 2.9rem);
+      }
+      .sec-head p {
+        color: var(--ink2);
+        font-size: 1.06rem;
+        margin: 18px 0 0;
+      }
+
+      /* ============================================================
+   ТОП-БАР
+   ============================================================ */
+      .topbar {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        z-index: 60;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 12px clamp(16px, 4vw, 32px);
+        background: color-mix(in srgb, var(--bg) 78%, transparent);
+        backdrop-filter: blur(12px);
+        border-bottom: 1px solid transparent;
+        transition:
+          border-color 0.3s,
+          background 0.3s;
+      }
+      .topbar.stuck {
+        border-bottom-color: var(--line);
+      }
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        font-family: "Unbounded";
+        font-weight: 700;
+        font-size: 1rem;
+      }
+      .brand .glyph {
+        width: 30px;
+        height: 30px;
+        border: 1.5px solid var(--ink);
+        border-radius: 7px;
+        display: grid;
+        place-items: center;
+        position: relative;
+        flex: 0 0 auto;
+      }
+      .brand .glyph::before {
+        content: "";
+        position: absolute;
+        left: -6px;
+        top: 50%;
+        width: 6px;
+        height: 1.5px;
+        background: var(--i);
+      }
+      .brand .glyph::after {
+        content: "";
+        position: absolute;
+        right: -6px;
+        top: 50%;
+        width: 6px;
+        height: 1.5px;
+        background: var(--o);
+      }
+      .brand .glyph i {
+        width: 12px;
+        height: 12px;
+        border: 1.5px solid var(--ink);
+        border-radius: 2px;
+        font-style: normal;
+      }
+      .brand small {
+        display: block;
+        font-family: "IBM Plex Mono";
+        font-weight: 400;
+        font-size: 0.62rem;
+        letter-spacing: 0.12em;
+        color: var(--muted);
+      }
+
+      .top-actions {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+
+      /* перемикач "Авто" (системна тема) */
+      .auto-pill {
+        font-family: "IBM Plex Mono";
+        font-size: 0.68rem;
+        letter-spacing: 0.14em;
+        padding: 8px 12px;
+        border-radius: 999px;
+        border: 1px solid var(--line);
+        background: var(--bg2);
+        color: var(--muted);
+        cursor: pointer;
+        text-transform: uppercase;
+        transition: 0.25s;
+      }
+      .auto-pill[aria-pressed="true"] {
+        border-color: var(--i);
+        color: var(--i);
+        background: color-mix(in srgb, var(--i) 12%, var(--bg2));
+      }
+      .auto-pill:hover {
+        color: var(--ink);
+      }
+
+      /* ---- ЛАМПОЧКА ---- */
+      .bulb-btn {
+        width: 52px;
+        height: 52px;
+        border-radius: 14px;
+        border: 1px solid var(--line);
+        background: var(--bg2);
+        cursor: pointer;
+        position: relative;
+        overflow: hidden;
+        display: grid;
+        place-items: center;
+        transition:
+          border-color 0.3s,
+          transform 0.15s;
+        flex: 0 0 auto;
+      }
+      .bulb-btn:hover {
+        transform: translateY(-1px);
+      }
+      .bulb-btn:active {
+        transform: translateY(0) scale(0.96);
+      }
+      .bulb-btn:focus-visible {
+        outline: 2px solid var(--o);
+        outline-offset: 2px;
+      }
+      .bulb-btn .sky {
+        position: absolute;
+        inset: 0;
+        background: var(--bulb-sky);
+        opacity: 0;
+        transition: opacity 0.55s;
+      }
+      [data-theme="light"] .bulb-btn .sky {
+        opacity: 1;
+      }
+      .bulb {
+        width: 30px;
+        height: 30px;
+        position: relative;
+        z-index: 2;
+        overflow: visible;
+      }
+      .bulb .glass {
+        fill: color-mix(in srgb, var(--muted) 22%, transparent);
+        stroke: var(--ink2);
+        stroke-width: 2;
+        transition:
+          fill 0.5s,
+          stroke 0.5s;
+      }
+      .bulb .fil {
+        stroke: var(--muted);
+        stroke-width: 2;
+        fill: none;
+        stroke-linecap: round;
+        transition: stroke 0.5s;
+      }
+      .bulb .base {
+        fill: var(--ink2);
+        transition: fill 0.5s;
+      }
+      .bulb .ray {
+        stroke: var(--c);
+        stroke-width: 2.4;
+        stroke-linecap: round;
+        opacity: 0;
+        transform-origin: 24px 22px;
+        transition: opacity 0.4s;
+      }
+      [data-theme="light"] .bulb .glass {
+        fill: color-mix(in srgb, #ffd24d 55%, #fff3c4);
+        stroke: var(--c);
+      }
+      [data-theme="light"] .bulb .fil {
+        stroke: #b4740b;
+      }
+      [data-theme="light"] .bulb .ray {
+        opacity: 1;
+        animation: rayPulse 2.6s ease-in-out infinite;
+      }
+      [data-theme="light"] .bulb-btn {
+        box-shadow:
+          0 0 0 1px color-mix(in srgb, var(--c) 35%, transparent),
+          0 0 26px -6px color-mix(in srgb, var(--c) 65%, transparent);
+      }
+      @keyframes rayPulse {
+        0%,
+        100% {
+          opacity: 1;
+        }
+        50% {
+          opacity: 0.45;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        [data-theme="light"] .bulb .ray {
+          animation: none;
+        }
+      }
+
+      /* прогрес-лінія читання */
+      .progress {
+        position: fixed;
+        top: 0;
+        left: 0;
+        height: 3px;
+        width: 0;
+        z-index: 70;
+        background: linear-gradient(
+          90deg,
+          var(--i),
+          var(--c),
+          var(--o),
+          var(--m)
+        );
+        transition: width 0.1s linear;
+      }
+
+      /* ============================================================
+   HERO
+   ============================================================ */
+      .hero {
+        padding: 150px 0 90px;
+        position: relative;
+      }
+      .hero .wrap {
+        display: grid;
+        grid-template-columns: 1.05fr 0.95fr;
+        gap: 56px;
+        align-items: center;
+      }
+      @media (max-width: 900px) {
+        .hero .wrap {
+          grid-template-columns: 1fr;
+          gap: 40px;
+        }
+        .hero {
+          padding: 130px 0 60px;
+        }
+      }
+      .hero-tag {
+        display: inline-flex;
+        gap: 8px;
+        align-items: center;
+        font-family: "IBM Plex Mono";
+        font-size: 0.7rem;
+        letter-spacing: 0.2em;
+        text-transform: uppercase;
+        color: var(--muted);
+        border: 1px solid var(--line);
+        border-radius: 999px;
+        padding: 7px 14px;
+        margin-bottom: 26px;
+      }
+      .hero-tag b {
+        color: var(--o);
+        font-weight: 600;
+      }
+      .hero h1 {
+        font-size: clamp(2.3rem, 6.2vw, 4.3rem);
+        font-weight: 900;
+        letter-spacing: -0.02em;
+      }
+      .hero h1 .hl {
+        position: relative;
+        white-space: nowrap;
+      }
+      .hero h1 .hl::after {
+        content: "";
+        position: absolute;
+        left: -2px;
+        right: -2px;
+        bottom: 0.08em;
+        height: 0.28em;
+        background: color-mix(in srgb, var(--o) 40%, transparent);
+        z-index: -1;
+        border-radius: 2px;
+      }
+      .hero p.lead {
+        font-size: 1.16rem;
+        color: var(--ink2);
+        margin: 26px 0 32px;
+        max-width: 38ch;
+      }
+      .hero-cta {
+        display: flex;
+        gap: 14px;
+        flex-wrap: wrap;
+      }
+      .btn {
+        font-family: "IBM Plex Mono";
+        font-size: 0.82rem;
+        letter-spacing: 0.05em;
+        padding: 14px 22px;
+        border-radius: 12px;
+        cursor: pointer;
+        border: 1px solid var(--ink);
+        background: var(--ink);
+        color: var(--bg);
+        transition: 0.2s;
+        display: inline-flex;
+        gap: 9px;
+        align-items: center;
+      }
+      .btn:hover {
+        transform: translateY(-2px);
+        text-decoration: none;
+      }
+      .btn.ghost {
+        background: transparent;
+        color: var(--ink);
+      }
+      .btn.ghost:hover {
+        background: var(--bg2);
+      }
+
+      /* --- інтерактивний ICOM-блок (сигнатура) --- */
+      .icom-stage {
+        position: relative;
+        aspect-ratio: 1/1;
+        width: 100%;
+        max-width: 460px;
+        margin: 0 auto;
+      }
+      .icom-svg {
+        width: 100%;
+        height: auto;
+        overflow: visible;
+      }
+      .icom-box {
+        fill: var(--bg3);
+        stroke: var(--ink);
+        stroke-width: 2.5;
+        rx: 14;
+      }
+      .icom-arrow {
+        fill: none;
+        stroke-width: 3.4;
+        stroke-linecap: round;
+        cursor: pointer;
+        stroke-dasharray: var(--len);
+        stroke-dashoffset: var(--len);
+        transition:
+          stroke-width 0.2s,
+          opacity 0.25s;
+      }
+      .icom-svg.drawn .icom-arrow {
+        stroke-dashoffset: 0;
+        transition:
+          stroke-dashoffset 1s ease 0.2s,
+          stroke-width 0.2s,
+          opacity 0.25s;
+      }
+      .icom-hit {
+        fill: none;
+        stroke: transparent;
+        stroke-width: 26;
+        cursor: pointer;
+      }
+      .arr-i {
+        stroke: var(--i);
+      }
+      .arr-c {
+        stroke: var(--c);
+      }
+      .arr-o {
+        stroke: var(--o);
+      }
+      .arr-m {
+        stroke: var(--m);
+      }
+      .icom-g {
+        transition: opacity 0.25s;
+      }
+      .icom-svg.has-active .icom-g {
+        opacity: 0.28;
+      }
+      .icom-svg.has-active .icom-g.active {
+        opacity: 1;
+      }
+      .icom-svg.has-active .icom-g.active .icom-arrow {
+        stroke-width: 4.6;
+      }
+      .icom-lbl {
+        font-family: "IBM Plex Mono";
+        font-size: 12px;
+        font-weight: 600;
+        letter-spacing: 0.04em;
+      }
+      .lbl-i {
+        fill: var(--i);
+      }
+      .lbl-c {
+        fill: var(--c);
+      }
+      .lbl-o {
+        fill: var(--o);
+      }
+      .lbl-m {
+        fill: var(--m);
+      }
+      .icom-title {
+        font-family: "Unbounded";
+        font-weight: 700;
+        font-size: 15px;
+        fill: var(--ink);
+      }
+      .icom-sub {
+        font-family: "IBM Plex Mono";
+        font-size: 10px;
+        fill: var(--muted);
+      }
+
+      .icom-info {
+        margin-top: 18px;
+        min-height: 74px;
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        background: var(--bg2);
+        padding: 16px 18px;
+        transition: border-color 0.3s;
+      }
+      .icom-info .tag {
+        font-family: "IBM Plex Mono";
+        font-size: 0.72rem;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        font-weight: 600;
+      }
+      .icom-info h4 {
+        font-family: "Unbounded";
+        font-size: 1rem;
+        margin: 4px 0 4px;
+      }
+      .icom-info p {
+        margin: 0;
+        font-size: 0.92rem;
+        color: var(--ink2);
+      }
+      .icom-hint {
+        color: var(--muted);
+        font-size: 0.86rem;
+        font-style: italic;
+      }
+
+      /* ============================================================
+   Загальні картки / компоненти
+   ============================================================ */
+      .card {
+        background: var(--bg2);
+        border: 1px solid var(--line);
+        border-radius: 18px;
+        padding: 26px;
+        box-shadow: var(--card-shadow);
+        transition:
+          border-color 0.3s,
+          transform 0.25s,
+          box-shadow 0.25s;
+      }
+      .grid {
+        display: grid;
+        gap: 20px;
+      }
+      .g2 {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .g3 {
+        grid-template-columns: repeat(3, 1fr);
+      }
+      .g4 {
+        grid-template-columns: repeat(4, 1fr);
+      }
+      @media (max-width: 820px) {
+        .g3,
+        .g4 {
+          grid-template-columns: repeat(2, 1fr);
+        }
+      }
+      @media (max-width: 560px) {
+        .g2,
+        .g3,
+        .g4 {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      .icom-card {
+        position: relative;
+        overflow: hidden;
+      }
+      .icom-card::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 4px;
+        background: var(--clr);
+      }
+      .icom-card .code {
+        font-family: "IBM Plex Mono";
+        font-weight: 600;
+        font-size: 0.78rem;
+        color: var(--clr);
+        letter-spacing: 0.1em;
+      }
+      .icom-card h4 {
+        font-family: "Unbounded";
+        font-size: 1.08rem;
+        margin: 10px 0 8px;
+      }
+      .icom-card .glyph {
+        width: 44px;
+        height: 44px;
+        margin-bottom: 14px;
+        color: var(--clr);
+      }
+      .icom-card p {
+        margin: 0;
+        color: var(--ink2);
+        font-size: 0.95rem;
+      }
+      .icom-card .ex {
+        margin-top: 14px;
+        padding-top: 14px;
+        border-top: 1px dashed var(--line);
+        font-size: 0.86rem;
+      }
+      .icom-card .ex b {
+        font-family: "IBM Plex Mono";
+        color: var(--clr);
+        font-weight: 600;
+      }
+      .ci {
+        --clr: var(--i);
+      }
+      .cc {
+        --clr: var(--c);
+      }
+      .co {
+        --clr: var(--o);
+      }
+      .cm {
+        --clr: var(--m);
+      }
+
+      /* виноски-довідки inline */
+      .term {
+        border-bottom: 1.5px dotted var(--o);
+        cursor: help;
+        font-weight: 600;
+      }
+
+      /* блок-цитата / визначення */
+      .def {
+        border-left: 3px solid var(--accent);
+        padding: 4px 0 4px 22px;
+        margin: 26px 0;
+        color: var(--ink2);
+      }
+      .def b {
+        color: var(--ink);
+        font-family: "Unbounded";
+        font-weight: 500;
+      }
+
+      /* прозова частина */
+      .prose {
+        max-width: 760px;
+        font-size: 1.05rem;
+        color: var(--ink2);
+      }
+      .prose h3 {
+        font-size: 1.35rem;
+        margin: 40px 0 14px;
+        color: var(--ink);
+      }
+      .prose h3 .num {
+        font-family: "IBM Plex Mono";
+        color: var(--o);
+        font-size: 0.9rem;
+        margin-right: 10px;
+      }
+      .prose p {
+        margin: 0 0 16px;
+      }
+      .prose strong {
+        color: var(--ink);
+        font-weight: 600;
+      }
+      .prose ul {
+        padding-left: 0;
+        list-style: none;
+        margin: 16px 0;
+      }
+      .prose ul li {
+        position: relative;
+        padding-left: 26px;
+        margin: 9px 0;
+      }
+      .prose ul li::before {
+        content: "→";
+        position: absolute;
+        left: 0;
+        color: var(--o);
+        font-family: "IBM Plex Mono";
+      }
+
+      /* аккордеон "поглиблено" */
+      .deep {
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        background: var(--bg2);
+        margin: 18px 0;
+        overflow: hidden;
+      }
+      .deep summary {
+        cursor: pointer;
+        padding: 16px 20px;
+        font-family: "IBM Plex Mono";
+        font-size: 0.85rem;
+        letter-spacing: 0.04em;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        list-style: none;
+        color: var(--ink);
+      }
+      .deep summary::-webkit-details-marker {
+        display: none;
+      }
+      .deep summary .plus {
+        width: 20px;
+        height: 20px;
+        flex: 0 0 auto;
+        position: relative;
+        transition: transform 0.3s;
+      }
+      .deep summary .plus::before,
+      .deep summary .plus::after {
+        content: "";
+        position: absolute;
+        background: var(--o);
+        border-radius: 2px;
+      }
+      .deep summary .plus::before {
+        top: 9px;
+        left: 2px;
+        width: 16px;
+        height: 2px;
+      }
+      .deep summary .plus::after {
+        left: 9px;
+        top: 2px;
+        width: 2px;
+        height: 16px;
+        transition: transform 0.3s;
+      }
+      .deep[open] summary .plus::after {
+        transform: rotate(90deg);
+        opacity: 0;
+      }
+      .deep summary .tg {
+        margin-left: auto;
+        color: var(--muted);
+        font-size: 0.72rem;
+      }
+      .deep .body {
+        padding: 0 20px 20px;
+        color: var(--ink2);
+        font-size: 0.96rem;
+      }
+      .deep .body p {
+        margin: 0 0 12px;
+      }
+
+      /* reveal on scroll */
+      .rise {
+        opacity: 0;
+        transform: translateY(26px);
+        transition:
+          opacity 0.7s cubic-bezier(0.2, 0.7, 0.2, 1),
+          transform 0.7s cubic-bezier(0.2, 0.7, 0.2, 1);
+      }
+      .rise.in {
+        opacity: 1;
+        transform: none;
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .rise {
+          opacity: 1;
+          transform: none;
+          transition: none;
+        }
+      }
+
+      /* ============================================================
+   DFD explorer / порівняння / діаграми  (стилі нижче в потоці)
+   ============================================================ */
+      .seg {
+        display: inline-flex;
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        background: var(--bg2);
+        padding: 4px;
+        gap: 4px;
+      }
+      .seg button {
+        font-family: "IBM Plex Mono";
+        font-size: 0.78rem;
+        padding: 9px 16px;
+        border: none;
+        background: transparent;
+        color: var(--muted);
+        border-radius: 9px;
+        cursor: pointer;
+        transition: 0.2s;
+      }
+      .seg button.on {
+        background: var(--ink);
+        color: var(--bg);
+      }
+      .seg button:hover:not(.on) {
+        color: var(--ink);
+      }
+
+      .dfd-grid {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 18px;
+        margin-top: 26px;
+      }
+      @media (max-width: 820px) {
+        .dfd-grid {
+          grid-template-columns: repeat(2, 1fr);
+        }
+      }
+      @media (max-width: 480px) {
+        .dfd-grid {
+          grid-template-columns: 1fr;
+        }
+      }
+      .dfd-el {
+        background: var(--bg2);
+        border: 1px solid var(--line);
+        border-radius: 16px;
+        padding: 22px;
+        text-align: center;
+        transition: 0.25s;
+      }
+      .dfd-el:hover {
+        transform: translateY(-4px);
+        border-color: var(--m);
+      }
+      .dfd-el svg {
+        width: 100%;
+        height: 70px;
+        margin-bottom: 14px;
+        overflow: visible;
+      }
+      .dfd-el h4 {
+        font-family: "Unbounded";
+        font-size: 0.98rem;
+        margin: 0 0 6px;
+      }
+      .dfd-el p {
+        margin: 0;
+        font-size: 0.86rem;
+        color: var(--ink2);
+      }
+      .dfd-el .nm {
+        font-family: "IBM Plex Mono";
+        font-size: 0.7rem;
+        color: var(--m);
+        letter-spacing: 0.08em;
+        display: block;
+        margin-bottom: 10px;
+      }
+      .dfd-shape {
+        fill: var(--bg3);
+        stroke: var(--m);
+        stroke-width: 2.4;
+      }
+      .dfd-flowline {
+        stroke: var(--m);
+        stroke-width: 2.4;
+        fill: none;
+        marker-end: url(#dfdArr);
+      }
+      .dfd-txt {
+        font-family: "IBM Plex Mono";
+        font-size: 11px;
+        fill: var(--ink2);
+      }
+
+      /* таблиця порівняння */
+      .cmp {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 24px;
+        font-size: 0.94rem;
+      }
+      .cmp th,
+      .cmp td {
+        padding: 15px 16px;
+        text-align: left;
+        border-bottom: 1px solid var(--line);
+        vertical-align: top;
+      }
+      .cmp thead th {
+        font-family: "Unbounded";
+        font-size: 0.9rem;
+        border-bottom: 2px solid var(--ink);
+      }
+      .cmp thead th:nth-child(2) {
+        color: var(--i);
+      }
+      .cmp thead th:nth-child(3) {
+        color: var(--m);
+      }
+      .cmp td:first-child {
+        font-family: "IBM Plex Mono";
+        font-size: 0.8rem;
+        color: var(--muted);
+        width: 26%;
+      }
+      .cmp tr:hover td {
+        background: color-mix(in srgb, var(--o) 5%, transparent);
+      }
+      @media (max-width: 640px) {
+        .cmp,
+        .cmp thead,
+        .cmp tbody,
+        .cmp tr,
+        .cmp th,
+        .cmp td {
+          display: block;
+        }
+        .cmp thead {
+          display: none;
+        }
+        .cmp td {
+          border: none;
+          padding: 6px 0;
+        }
+        .cmp tr {
+          border: 1px solid var(--line);
+          border-radius: 12px;
+          padding: 16px;
+          margin-bottom: 14px;
+          background: var(--bg2);
+        }
+        .cmp td:first-child {
+          width: auto;
+          color: var(--o);
+          margin-bottom: 2px;
+        }
+        .cmp td[data-h]::before {
+          content: attr(data-h) " ";
+          font-family: "IBM Plex Mono";
+          font-size: 0.7rem;
+          color: var(--muted);
+        }
+      }
+
+      /* ============================================================
+   Практика — діаграми-схеми (SVG, тема-залежні)
+   ============================================================ */
+      .pract-intro {
+        background: var(--bg2);
+        border: 1px solid var(--line);
+        border-left: 4px solid var(--o);
+        border-radius: 16px;
+        padding: 26px 28px;
+        margin-bottom: 30px;
+      }
+      .pract-intro .eyebrow {
+        margin-bottom: 10px;
+        display: block;
+      }
+      .pract-intro p {
+        margin: 0;
+        color: var(--ink2);
+      }
+      .pract-intro .apps {
+        display: flex;
+        gap: 10px;
+        margin-top: 16px;
+        flex-wrap: wrap;
+      }
+      .pract-intro .apps span {
+        font-family: "IBM Plex Mono";
+        font-size: 0.72rem;
+        padding: 6px 12px;
+        border: 1px solid var(--line);
+        border-radius: 999px;
+        color: var(--muted);
+      }
+
+      .figure {
+        background: var(--bg2);
+        border: 1px solid var(--line);
+        border-radius: 18px;
+        overflow: hidden;
+        margin: 34px 0;
+        box-shadow: var(--card-shadow);
+      }
+      .figure .fig-bar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        flex-wrap: wrap;
+        padding: 16px 22px;
+        border-bottom: 1px solid var(--line);
+        background: var(--bg3);
+      }
+      .figure .fig-bar .cap {
+        font-family: "IBM Plex Mono";
+        font-size: 0.78rem;
+        color: var(--muted);
+        letter-spacing: 0.03em;
+      }
+      .figure .fig-bar .cap b {
+        color: var(--ink);
+        font-weight: 600;
+      }
+      .figure .fig-tools {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+      .chip {
+        font-family: "IBM Plex Mono";
+        font-size: 0.68rem;
+        padding: 7px 11px;
+        border-radius: 8px;
+        border: 1px solid var(--line);
+        background: var(--bg2);
+        color: var(--muted);
+        cursor: pointer;
+        transition: 0.2s;
+        letter-spacing: 0.03em;
+      }
+      .chip:hover {
+        color: var(--ink);
+      }
+      .chip.on {
+        background: var(--ink);
+        color: var(--bg);
+        border-color: var(--ink);
+      }
+      .chip[data-icom="i"].on {
+        background: var(--i);
+        border-color: var(--i);
+        color: #fff;
+      }
+      .chip[data-icom="c"].on {
+        background: var(--c);
+        border-color: var(--c);
+        color: #fff;
+      }
+      .chip[data-icom="o"].on {
+        background: var(--o);
+        border-color: var(--o);
+        color: #fff;
+      }
+      .chip[data-icom="m"].on {
+        background: var(--m);
+        border-color: var(--m);
+        color: #fff;
+      }
+      .figure .stage {
+        padding: 22px;
+        overflow-x: auto;
+      }
+      .diagram {
+        width: 100%;
+        height: auto;
+        min-width: 560px;
+        overflow: visible;
+        display: block;
+        margin: 0 auto;
+      }
+      .figure figcaption {
+        padding: 14px 22px 20px;
+        font-size: 0.9rem;
+        color: var(--muted);
+        text-align: center;
+        font-style: italic;
+      }
+
+      /* стилі елементів SVG-схем */
+      .d-box {
+        fill: var(--bg3);
+        stroke: var(--ink);
+        stroke-width: 2.4;
+        transition:
+          fill 0.25s,
+          stroke 0.25s;
+      }
+      .d-box-t {
+        font-family: "IBM Plex Sans";
+        font-weight: 600;
+        font-size: 15px;
+        fill: var(--ink);
+      }
+      .d-node {
+        font-family: "IBM Plex Mono";
+        font-size: 11px;
+        fill: var(--muted);
+        font-weight: 600;
+      }
+      .d-flow {
+        fill: none;
+        stroke-width: 2.2;
+        stroke-linejoin: round;
+      }
+      .d-lab {
+        font-family: "IBM Plex Mono";
+        font-size: 11.5px;
+        font-weight: 500;
+      }
+      .fi {
+        stroke: var(--i);
+      }
+      .fc {
+        stroke: var(--c);
+      }
+      .fo {
+        stroke: var(--o);
+      }
+      .fm {
+        stroke: var(--m);
+      }
+      .li {
+        fill: var(--i);
+      }
+      .lc {
+        fill: var(--c);
+      }
+      .lo {
+        fill: var(--o);
+      }
+      .lm {
+        fill: var(--m);
+      }
+      .diagram .grp {
+        cursor: pointer;
+        transition: opacity 0.25s;
+      }
+      .diagram.filtered .grp {
+        opacity: 0.14;
+      }
+      .diagram.filtered .grp.show {
+        opacity: 1;
+      }
+      .diagram .box-grp {
+        cursor: pointer;
+      }
+      .diagram .box-grp .d-box {
+        transition:
+          fill 0.2s,
+          stroke-width 0.2s;
+      }
+      .diagram .box-grp:hover .d-box {
+        fill: color-mix(in srgb, var(--o) 8%, var(--bg3));
+        stroke-width: 3.2;
+      }
+
+      /* декомпозиція: пояснювальні картки під схемою */
+      .act-cards {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 16px;
+        margin-top: 26px;
+      }
+      @media (max-width: 820px) {
+        .act-cards {
+          grid-template-columns: 1fr;
+        }
+      }
+      .act {
+        background: var(--bg2);
+        border: 1px solid var(--line);
+        border-radius: 16px;
+        padding: 20px;
+        cursor: pointer;
+        transition: 0.25s;
+        position: relative;
+      }
+      .act::before {
+        content: "";
+        position: absolute;
+        left: 0;
+        top: 16px;
+        bottom: 16px;
+        width: 3px;
+        border-radius: 3px;
+        background: var(--o);
+      }
+      .act[data-act="a1"]::before {
+        background: var(--o);
+      }
+      .act[data-act="a2"]::before {
+        background: var(--i);
+      }
+      .act[data-act="a3"]::before {
+        background: var(--m);
+      }
+      .act:hover,
+      .act.active {
+        transform: translateY(-3px);
+        border-color: var(--o);
+      }
+      .act .an {
+        font-family: "IBM Plex Mono";
+        font-size: 0.72rem;
+        color: var(--muted);
+        letter-spacing: 0.1em;
+      }
+      .act h4 {
+        font-family: "Unbounded";
+        font-size: 1.02rem;
+        margin: 6px 0 12px;
+      }
+      .act .row {
+        display: flex;
+        gap: 8px;
+        font-size: 0.82rem;
+        margin: 5px 0;
+        align-items: baseline;
+      }
+      .act .row .k {
+        font-family: "IBM Plex Mono";
+        font-size: 0.66rem;
+        width: 34px;
+        flex: 0 0 auto;
+        font-weight: 600;
+      }
+      .act .row.i .k {
+        color: var(--i);
+      }
+      .act .row.c .k {
+        color: var(--c);
+      }
+      .act .row.o .k {
+        color: var(--o);
+      }
+      .act .row.m .k {
+        color: var(--m);
+      }
+      .act .row .v {
+        color: var(--ink2);
+      }
+
+      /* ============================================================
+   Пісочниця "збери свій блок"
+   ============================================================ */
+      .sandbox {
+        display: grid;
+        grid-template-columns: 1fr 300px;
+        gap: 28px;
+        align-items: start;
+      }
+      @media (max-width: 820px) {
+        .sandbox {
+          grid-template-columns: 1fr;
+        }
+      }
+      .sb-stage {
+        background: var(--bg2);
+        border: 1px solid var(--line);
+        border-radius: 18px;
+        padding: 20px;
+        min-height: 340px;
+        display: grid;
+        place-items: center;
+      }
+      .sb-svg {
+        width: 100%;
+        max-width: 380px;
+        overflow: visible;
+      }
+      .sb-controls {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+      }
+      .sb-toggle {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 14px 16px;
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        background: var(--bg2);
+        transition: 0.2s;
+      }
+      .sb-toggle .lead {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      .sb-toggle .dot {
+        width: 12px;
+        height: 12px;
+        border-radius: 3px;
+        background: var(--clr);
+      }
+      .sb-toggle .nm {
+        font-family: "IBM Plex Mono";
+        font-size: 0.8rem;
+      }
+      .sb-toggle .sub {
+        font-size: 0.72rem;
+        color: var(--muted);
+      }
+      .switch {
+        width: 44px;
+        height: 26px;
+        border-radius: 999px;
+        border: 1px solid var(--line);
+        background: var(--bg);
+        position: relative;
+        cursor: pointer;
+        flex: 0 0 auto;
+        transition: 0.25s;
+      }
+      .switch::after {
+        content: "";
+        position: absolute;
+        top: 2px;
+        left: 2px;
+        width: 20px;
+        height: 20px;
+        border-radius: 50%;
+        background: var(--muted);
+        transition: 0.25s;
+      }
+      .switch[aria-checked="true"] {
+        background: var(--clr);
+        border-color: var(--clr);
+      }
+      .switch[aria-checked="true"]::after {
+        transform: translateX(18px);
+        background: #fff;
+      }
+
+      /* ============================================================
+   Квіз
+   ============================================================ */
+      .quiz {
+        max-width: 780px;
+        margin: 0 auto;
+      }
+      .q {
+        background: var(--bg2);
+        border: 1px solid var(--line);
+        border-radius: 16px;
+        padding: 24px;
+        margin-bottom: 18px;
+        transition: border-color 0.3s;
+      }
+      .q .qn {
+        font-family: "IBM Plex Mono";
+        font-size: 0.72rem;
+        color: var(--o);
+        letter-spacing: 0.1em;
+        margin-bottom: 8px;
+      }
+      .q .qt {
+        font-family: "Unbounded";
+        font-size: 1.05rem;
+        font-weight: 500;
+        margin-bottom: 16px;
+      }
+      .q .opts {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+      .opt {
+        text-align: left;
+        padding: 13px 16px;
+        border: 1px solid var(--line);
+        border-radius: 11px;
+        background: var(--bg3);
+        cursor: pointer;
+        font-size: 0.95rem;
+        color: var(--ink);
+        transition: 0.18s;
+        display: flex;
+        gap: 12px;
+        align-items: center;
+        font-family: inherit;
+      }
+      .opt .mk {
+        width: 22px;
+        height: 22px;
+        border: 1.5px solid var(--line);
+        border-radius: 6px;
+        flex: 0 0 auto;
+        display: grid;
+        place-items: center;
+        font-family: "IBM Plex Mono";
+        font-size: 0.72rem;
+        color: var(--muted);
+      }
+      .opt:hover:not(:disabled) {
+        border-color: var(--ink);
+        transform: translateX(3px);
+      }
+      .opt.correct {
+        border-color: var(--i);
+        background: color-mix(in srgb, var(--i) 12%, var(--bg3));
+      }
+      .opt.correct .mk {
+        background: var(--i);
+        border-color: var(--i);
+        color: #fff;
+      }
+      .opt.wrong {
+        border-color: var(--o);
+        background: color-mix(in srgb, var(--o) 12%, var(--bg3));
+      }
+      .opt.wrong .mk {
+        background: var(--o);
+        border-color: var(--o);
+        color: #fff;
+      }
+      .q .exp {
+        margin-top: 14px;
+        padding: 14px 16px;
+        border-radius: 11px;
+        background: var(--bg);
+        font-size: 0.9rem;
+        color: var(--ink2);
+        display: none;
+      }
+      .q .exp.show {
+        display: block;
+      }
+      .q .exp b {
+        color: var(--ink);
+      }
+      .quiz-score {
+        text-align: center;
+        margin-top: 28px;
+        font-family: "Unbounded";
+        font-size: 1.3rem;
+        display: none;
+      }
+      .quiz-score.show {
+        display: block;
+      }
+      .quiz-score span {
+        color: var(--o);
+      }
+
+      /* ============================================================
+   Навігація-точки (scroll spy) справа
+   ============================================================ */
+      .dots {
+        position: fixed;
+        right: 22px;
+        top: 50%;
+        transform: translateY(-50%);
+        z-index: 40;
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+      }
+      @media (max-width: 1180px) {
+        .dots {
+          display: none;
+        }
+      }
+      .dots a {
+        width: 11px;
+        height: 11px;
+        border-radius: 50%;
+        border: 1.5px solid var(--muted);
+        position: relative;
+        transition: 0.25s;
+      }
+      .dots a::after {
+        content: attr(data-t);
+        position: absolute;
+        right: 22px;
+        top: 50%;
+        transform: translateY(-50%);
+        font-family: "IBM Plex Mono";
+        font-size: 0.68rem;
+        white-space: nowrap;
+        color: var(--ink);
+        background: var(--bg2);
+        border: 1px solid var(--line);
+        padding: 4px 9px;
+        border-radius: 7px;
+        opacity: 0;
+        pointer-events: none;
+        transition: 0.2s;
+      }
+      .dots a:hover::after {
+        opacity: 1;
+      }
+      .dots a.on {
+        background: var(--o);
+        border-color: var(--o);
+        transform: scale(1.25);
+      }
+
+      /* футер */
+      .foot {
+        padding: 60px 0;
+        border-top: 1px dashed var(--line);
+      }
+      .foot .wrap {
+        display: flex;
+        justify-content: space-between;
+        gap: 24px;
+        flex-wrap: wrap;
+        align-items: flex-start;
+      }
+      .foot .refs {
+        font-size: 0.86rem;
+        color: var(--muted);
+        max-width: 520px;
+      }
+      .foot .refs h4 {
+        font-family: "IBM Plex Mono";
+        font-size: 0.74rem;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        margin-bottom: 12px;
+        color: var(--ink2);
+      }
+      .foot .refs p {
+        margin: 6px 0;
+      }
+      .foot .sig {
+        font-family: "IBM Plex Mono";
+        font-size: 0.74rem;
+        color: var(--muted);
+        text-align: right;
+      }
+
+      /* дрібниці адаптиву */
+      @media (max-width: 560px) {
+        .top-actions .auto-pill {
+          display: none;
+        }
+        .sec-head p {
+          font-size: 1rem;
+        }
+      }
+      ::selection {
+        background: color-mix(in srgb, var(--o) 30%, transparent);
+      }
+    </style>
+  </head>
+  <body>
+    <script>
+      /* раннє встановлення теми — до першого рендеру, щоб уникнути «мигання» */
+      (function () {
+        var mode = "auto";
+        try {
+          var s = localStorage.getItem("idef-theme");
+          if (s) mode = s;
+        } catch (e) {}
+        var resolved = mode;
+        if (mode === "auto") {
+          resolved =
+            window.matchMedia &&
+            window.matchMedia("(prefers-color-scheme: dark)").matches
+              ? "dark"
+              : "light";
+        }
+        document.documentElement.setAttribute("data-theme", resolved);
+        window.__themeMode = mode;
+      })();
+    </script>
+    <div class="progress" id="progress"></div>
+
+    <!-- ================= ТОП-БАР ================= -->
+    <header class="topbar" id="topbar">
+      <div class="brand">
+        <span class="glyph"><i></i></span>
+        <span
+          >IDEF0&nbsp;·&nbsp;DFD<small>СИСТЕМНИЙ АНАЛІЗ · КОНСПЕКТ</small></span
+        >
+      </div>
+      <div class="top-actions">
+        <button
+          class="auto-pill"
+          id="autoBtn"
+          aria-pressed="false"
+          title="Слідувати темі системи"
+        >
+          Авто
+        </button>
+        <button
+          class="bulb-btn"
+          id="bulbBtn"
+          aria-label="Перемкнути тему (світло/темрява)"
+          title="Клац — і світло"
+        >
+          <span class="sky"></span>
+          <svg class="bulb" viewBox="0 0 48 52" aria-hidden="true">
+            <g class="rays">
+              <line class="ray" x1="24" y1="1" x2="24" y2="7" />
+              <line class="ray" x1="6" y1="8" x2="10" y2="12" />
+              <line class="ray" x1="42" y1="8" x2="38" y2="12" />
+              <line class="ray" x1="1" y1="22" x2="7" y2="22" />
+              <line class="ray" x1="47" y1="22" x2="41" y2="22" />
+              <line class="ray" x1="6" y1="36" x2="10" y2="32" />
+              <line class="ray" x1="42" y1="36" x2="38" y2="32" />
+            </g>
+            <path
+              class="glass"
+              d="M24 6 C15 6 9 12 9 20 C9 26 13 29 15 33 L15 38 L33 38 L33 33 C35 29 39 26 39 20 C39 12 33 6 24 6 Z"
+            />
+            <path class="fil" d="M19 26 L22 18 L24 24 L26 18 L29 26" />
+            <rect class="base" x="16" y="39" width="16" height="3.5" rx="1.5" />
+            <rect
+              class="base"
+              x="17.5"
+              y="43.5"
+              width="13"
+              height="3"
+              rx="1.5"
+            />
+            <rect
+              class="base"
+              x="19.5"
+              y="47.5"
+              width="9"
+              height="3"
+              rx="1.5"
+            />
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- навігаційні точки -->
+    <nav class="dots" id="dots" aria-label="Розділи">
+      <a href="#hero" data-t="Початок"></a>
+      <a href="#why" data-t="Навіщо моделювати"></a>
+      <a href="#idef0" data-t="IDEF0"></a>
+      <a href="#dfd" data-t="DFD"></a>
+      <a href="#versus" data-t="IDEF0 vs DFD"></a>
+      <a href="#sandbox" data-t="Пісочниця"></a>
+      <a href="#practice" data-t="Практика"></a>
+      <a href="#quiz" data-t="Самоперевірка"></a>
+    </nav>
+
+    <!-- ================= HERO ================= -->
+    <section class="hero" id="hero">
+      <div class="wrap">
+        <div>
+          <span class="hero-tag mono"
+            >КОНСПЕКТ · <b>ФУНКЦІОНАЛЬНЕ МОДЕЛЮВАННЯ</b></span
+          >
+          <h1>Мова, якою розмовляють <span class="hl">бізнес-процеси</span></h1>
+          <p class="lead">
+            Дві нотації — <b class="mono" style="color: var(--i)">IDEF0</b> та
+            <b class="mono" style="color: var(--m)">DFD</b> — перетворюють хаос
+            реального підприємства на зрозумілі прямокутники й стрілки.
+            Розберемось із теорією простими словами, а потім побудуємо модель
+            справжнього сервісу доставки їжі.
+          </p>
+          <div class="hero-cta">
+            <a href="#idef0" class="btn"
+              >Почати з теорії
+              <svg
+                width="15"
+                height="15"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2.5"
+              >
+                <path d="M5 12h14M13 6l6 6-6 6" />
+              </svg>
+            </a>
+            <a href="#practice" class="btn ghost">Одразу до практики</a>
+          </div>
+        </div>
+
+        <div>
+          <div class="icom-stage">
+            <svg
+              class="icom-svg"
+              id="icomSvg"
+              viewBox="0 0 400 400"
+              role="img"
+              aria-label="Інтерактивний функціональний блок IDEF0 з чотирма типами стрілок"
+            >
+              <defs>
+                <marker
+                  id="mI"
+                  markerWidth="9"
+                  markerHeight="9"
+                  refX="7"
+                  refY="4.5"
+                  orient="auto"
+                >
+                  <path d="M0 0 L9 4.5 L0 9 Z" fill="var(--i)" />
+                </marker>
+                <marker
+                  id="mC"
+                  markerWidth="9"
+                  markerHeight="9"
+                  refX="7"
+                  refY="4.5"
+                  orient="auto"
+                >
+                  <path d="M0 0 L9 4.5 L0 9 Z" fill="var(--c)" />
+                </marker>
+                <marker
+                  id="mO"
+                  markerWidth="9"
+                  markerHeight="9"
+                  refX="7"
+                  refY="4.5"
+                  orient="auto"
+                >
+                  <path d="M0 0 L9 4.5 L0 9 Z" fill="var(--o)" />
+                </marker>
+                <marker
+                  id="mM"
+                  markerWidth="9"
+                  markerHeight="9"
+                  refX="7"
+                  refY="4.5"
+                  orient="auto"
+                >
+                  <path d="M0 0 L9 4.5 L0 9 Z" fill="var(--m)" />
+                </marker>
+              </defs>
+
+              <!-- центральний блок -->
+              <rect
+                class="icom-box"
+                x="130"
+                y="130"
+                width="140"
+                height="140"
+                rx="14"
+              />
+              <text class="icom-title" x="200" y="196" text-anchor="middle">
+                ФУНКЦІЯ
+              </text>
+              <text class="icom-sub" x="200" y="214" text-anchor="middle">
+                дієслово + об'єкт
+              </text>
+              <text
+                class="icom-sub"
+                x="258"
+                y="262"
+                text-anchor="middle"
+                style="font-weight: 600; fill: var(--ink2)"
+              >
+                A0
+              </text>
+
+              <!-- ВХІД: зліва -->
+              <g class="icom-g" data-k="i">
+                <path
+                  class="icom-arrow arr-i"
+                  style="--len: 105"
+                  d="M25 200 H130"
+                  marker-end="url(#mI)"
+                />
+                <path class="icom-hit" d="M25 200 H130" data-k="i" />
+                <text class="icom-lbl lbl-i" x="24" y="190">ВХІД</text>
+              </g>
+              <!-- КЕРУВАННЯ: зверху -->
+              <g class="icom-g" data-k="c">
+                <path
+                  class="icom-arrow arr-c"
+                  style="--len: 105"
+                  d="M200 25 V130"
+                  marker-end="url(#mC)"
+                />
+                <path class="icom-hit" d="M200 25 V130" data-k="c" />
+                <text class="icom-lbl lbl-c" x="210" y="40">КЕРУВАННЯ</text>
+              </g>
+              <!-- ВИХІД: справа -->
+              <g class="icom-g" data-k="o">
+                <path
+                  class="icom-arrow arr-o"
+                  style="--len: 105"
+                  d="M270 200 H375"
+                  marker-end="url(#mO)"
+                />
+                <path class="icom-hit" d="M270 200 H375" data-k="o" />
+                <text class="icom-lbl lbl-o" x="376" y="190" text-anchor="end">
+                  ВИХІД
+                </text>
+              </g>
+              <!-- МЕХАНІЗМ: знизу -->
+              <g class="icom-g" data-k="m">
+                <path
+                  class="icom-arrow arr-m"
+                  style="--len: 105"
+                  d="M200 375 V270"
+                  marker-end="url(#mM)"
+                />
+                <path class="icom-hit" d="M200 375 V270" data-k="m" />
+                <text class="icom-lbl lbl-m" x="210" y="368">МЕХАНІЗМ</text>
+              </g>
+            </svg>
+          </div>
+          <div class="icom-info" id="icomInfo" aria-live="polite">
+            <span class="icom-hint"
+              >Наведіть або торкніться будь-якої стрілки, щоб дізнатись, що вона
+              означає в IDEF0 →</span
+            >
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= НАВІЩО МОДЕЛЮВАТИ ================= -->
+    <section class="band" id="why">
+      <div class="wrap">
+        <div class="sec-head rise">
+          <span class="eyebrow">Розділ 01 · Контекст</span>
+          <h2>Навіщо взагалі малювати процеси?</h2>
+          <p>
+            Перш ніж проєктувати базу даних чи писати код, треба зрозуміти
+            <b>предметну область</b> — той шматок реального світу, який ми
+            автоматизуємо. Системний аналіз — це спосіб розкласти складне
+            підприємство на прості, зрозумілі всім частини.
+          </p>
+        </div>
+
+        <div class="prose rise">
+          <p>
+            <strong>Уявіть кухню великого ресторану доставки.</strong>
+            Замовлення сиплються, кур'єри снують, менеджери зводять звіти,
+            бухгалтерія рахує прибуток. Якщо спробувати описати це все словами —
+            вийде хаос, у якому кожен зрозуміє щось своє. Саме тут з'являються
+            <strong>графічні нотації</strong>: домовлені «алфавіт і граматика»,
+            якими інженер, замовник і програміст описують одну й ту саму систему
+            однаково.
+          </p>
+
+          <p>
+            Обидві нотації, які ми розглянемо, виросли з ідеї
+            <strong>«чорної скриньки»</strong>: будь-яку діяльність можна
+            зобразити прямокутником, у який щось <em>входить</em> і з якого щось
+            <em>виходить</em>. А далі скриньку відкривають і дивляться, з яких
+            менших скриньок вона складається. Це називають
+            <span
+              class="term"
+              data-tip="Розбиття складного об'єкта на дедалі простіші складові зі збереженням зв'язків між ними"
+              >декомпозицією</span
+            >.
+          </p>
+        </div>
+
+        <div class="grid g3 rise" style="margin-top: 30px">
+          <div class="card">
+            <div
+              class="mono"
+              style="
+                color: var(--i);
+                font-size: 0.78rem;
+                letter-spacing: 0.1em;
+                margin-bottom: 10px;
+              "
+            >
+              01 · СПІЛЬНА МОВА
+            </div>
+            <h4
+              style="
+                font-family: &quot;Unbounded&quot;;
+                font-size: 1.05rem;
+                margin: 0 0 8px;
+              "
+            >
+              Усі бачать однаково
+            </h4>
+            <p style="margin: 0; color: var(--ink2); font-size: 0.94rem">
+              Замовник, аналітик і розробник читають одну діаграму й розуміють
+              її ідентично — без «а я думав, ти мав на увазі інше».
+            </p>
+          </div>
+          <div class="card">
+            <div
+              class="mono"
+              style="
+                color: var(--c);
+                font-size: 0.78rem;
+                letter-spacing: 0.1em;
+                margin-bottom: 10px;
+              "
+            >
+              02 · ГОЛОВНЕ ПЕРШИМ
+            </div>
+            <h4
+              style="
+                font-family: &quot;Unbounded&quot;;
+                font-size: 1.05rem;
+                margin: 0 0 8px;
+              "
+            >
+              Від загального до деталей
+            </h4>
+            <p style="margin: 0; color: var(--ink2); font-size: 0.94rem">
+              Спершу — один блок «усе підприємство», потім він розкривається на
+              процеси. Так не потонеш у деталях на старті.
+            </p>
+          </div>
+          <div class="card">
+            <div
+              class="mono"
+              style="
+                color: var(--m);
+                font-size: 0.78rem;
+                letter-spacing: 0.1em;
+                margin-bottom: 10px;
+              "
+            >
+              03 · ЗНАХОДИМО ДІРКИ
+            </div>
+            <h4
+              style="
+                font-family: &quot;Unbounded&quot;;
+                font-size: 1.05rem;
+                margin: 0 0 8px;
+              "
+            >
+              Видно, чого бракує
+            </h4>
+            <p style="margin: 0; color: var(--ink2); font-size: 0.94rem">
+              Якщо у процес нічого не входить, а результат є — це підозріло.
+              Схема оголює логічні прогалини ще до написання коду.
+            </p>
+          </div>
+        </div>
+
+        <div class="def rise">
+          Далі ми детально розберемо дві найпоширеніші нотації системного
+          аналізу: <b>IDEF0</b> (як влаштована система функціонально) і
+          <b>DFD</b> (як усередині неї рухаються дані). Вони не конкурують, а
+          доповнюють одна одну.
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= IDEF0 ================= -->
+    <section class="band" id="idef0">
+      <div class="wrap">
+        <div class="sec-head rise">
+          <span class="eyebrow">Розділ 02 · Нотація</span>
+          <h2>IDEF0 — функціональна модель</h2>
+          <p>
+            <b class="mono">IDEF0</b> — методологія функціонального моделювання
+            й графічного опису процесів для формалізації та опису
+            бізнес-процесів. Її головна фішка: показує
+            <b>логічні зв'язки між роботами</b>, а не послідовність їх виконання
+            в часі.
+          </p>
+        </div>
+
+        <div class="prose rise">
+          <h3><span class="num mono">2.1</span>Звідки вона взялась</h3>
+          <p>
+            Абревіатура <strong>IDEF</strong> розшифровується як
+            <em>ICAM DEFinition</em>. У 1970-х Повітряні сили США запустили
+            програму <strong>ICAM</strong> (Integrated Computer-Aided
+            Manufacturing) — інтегроване виробництво за допомогою комп'ютерів.
+            Щоб описувати складні виробничі системи однаково, взяли методологію
+            <strong>SADT</strong> (Structured Analysis and Design Technique)
+            Дугласа Росса й стандартизували її. Так народилась IDEF0. У 1993
+            році вона стала федеральним стандартом США (FIPS 183), тому дотепер
+            це не просто «спосіб малювати», а суворо описана нотація з
+            правилами.
+          </p>
+
+          <h3>
+            <span class="num mono">2.2</span>Головний елемент — функціональний
+            блок
+          </h3>
+          <p>
+            Уся діаграма будується навколо
+            <strong>прямокутника — роботи (функції)</strong>. Усередині пишуть
+            <strong>дієслово в наказовій чи інфінітивній формі + об'єкт</strong
+            >: «Обробити замовлення», «Provide food delivering». Не «Замовлення»
+            (це іменник, предмет), а саме <em>дія</em>. Кожен блок має свій
+            <strong>номер вузла</strong> (node number) у правому нижньому куті:
+            <span class="mono" style="color: var(--o)">A0</span>,
+            <span class="mono" style="color: var(--o)">A1</span>,
+            <span class="mono" style="color: var(--o)">A2</span>…
+          </p>
+        </div>
+
+        <div class="def rise">
+          <b>ICOM</b> — це чотири типи стрілок, які підходять до блоку з
+          чотирьох боків. Запам'ятати легко: <b>I</b>nput, <b>C</b>ontrol,
+          <b>O</b>utput, <b>M</b>echanism. Бік підходу стрілки — не
+          випадковість, він <em>кодує сенс</em>.
+        </div>
+
+        <div class="prose rise">
+          <h3>
+            <span class="num mono">2.3</span>ICOM: чотири боки — чотири ролі
+          </h3>
+        </div>
+
+        <div class="grid g4 rise">
+          <div class="card icom-card ci">
+            <svg
+              class="glyph"
+              viewBox="0 0 40 40"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.6"
+              stroke-linecap="round"
+            >
+              <path d="M4 20h24" />
+              <path d="M20 12l8 8-8 8" />
+            </svg>
+            <span class="code">I · INPUT</span>
+            <h4>Вхід</h4>
+            <p>
+              Те, що процес <em>споживає й перетворює</em> на результат.
+              «Сировина», яка заходить <b>зліва</b>.
+            </p>
+            <div class="ex">
+              Приклад: <b>Dishes</b>, <b>Orders</b> — страви та замовлення, які
+              треба доставити.
+            </div>
+          </div>
+          <div class="card icom-card cc">
+            <svg
+              class="glyph"
+              viewBox="0 0 40 40"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.6"
+              stroke-linecap="round"
+            >
+              <path d="M20 4v24" />
+              <path d="M12 20l8 8 8-8" />
+            </svg>
+            <span class="code">C · CONTROL</span>
+            <h4>Керування</h4>
+            <p>
+              Правила, обмеження, стандарти, за якими процес відбувається. Не
+              витрачається. Заходить <b>зверху</b>.
+            </p>
+            <div class="ex">
+              Приклад: <b>Management and accounting system</b> — система обліку,
+              що диктує правила.
+            </div>
+          </div>
+          <div class="card icom-card co">
+            <svg
+              class="glyph"
+              viewBox="0 0 40 40"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.6"
+              stroke-linecap="round"
+            >
+              <path d="M12 20h24" />
+              <path d="M28 12l8 8-8 8" />
+            </svg>
+            <span class="code">O · OUTPUT</span>
+            <h4>Вихід</h4>
+            <p>
+              Результат роботи — те, що процес <em>виробив</em>. Виходить
+              <b>справа</b> і часто стає входом наступного блоку.
+            </p>
+            <div class="ex">
+              Приклад: <b>Delivered orders</b>, <b>Profit</b> — доставлені
+              замовлення й прибуток.
+            </div>
+          </div>
+          <div class="card icom-card cm">
+            <svg
+              class="glyph"
+              viewBox="0 0 40 40"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.6"
+              stroke-linecap="round"
+            >
+              <path d="M20 36V12" />
+              <path d="M12 20l8-8 8 8" />
+            </svg>
+            <span class="code">M · MECHANISM</span>
+            <h4>Механізм</h4>
+            <p>
+              Ресурси, що <em>виконують</em> роботу, але не витрачаються в ній:
+              люди, обладнання, ПЗ. Заходять <b>знизу</b>.
+            </p>
+            <div class="ex">
+              Приклад: <b>Vehicle</b>, <b>Employees</b>, <b>Bags</b> — авто,
+              працівники, термосумки.
+            </div>
+          </div>
+        </div>
+
+        <div class="prose rise" style="margin-top: 20px">
+          <p>
+            <strong>Проста підказка, щоб не плутати вхід і механізм:</strong>
+            вхід <em>перетворюється</em> і зникає в результаті (страва їде до
+            клієнта і стає «доставленим замовленням»), а механізм
+            <em>залишається</em> й може виконати наступну роботу (кур'єр після
+            доставки їде за новим замовленням). Керування — це «за якими
+            правилами», а не «з чого» чи «чим».
+          </p>
+        </div>
+
+        <div class="prose rise">
+          <h3>
+            <span class="num mono">2.4</span>Декомпозиція та ієрархія вузлів
+          </h3>
+          <p>
+            Найпотужніша ідея IDEF0 — <strong>вкладеність</strong>. Модель
+            починається з єдиного блоку
+            <span class="mono" style="color: var(--o)">A-0</span> —
+            <strong>контекстної діаграми</strong>. Вона показує систему як одну
+            «чорну скриньку»: що входить, що виходить, хто керує та чим
+            виконується. Далі цей блок «відкривають» і всередині малюють
+            <span class="mono" style="color: var(--o)">A0</span> — від 2 до 8
+            дочірніх блоків (<span class="mono" style="color: var(--o)">A1</span
+            >, <span class="mono" style="color: var(--o)">A2</span>…), які
+            докладніше пояснюють, з чого складається робота батька.
+          </p>
+          <ul>
+            <li>
+              <strong>2–8 блоків на діаграмі.</strong> Менше — нема сенсу
+              декомпозувати, більше — око губиться. Це не примха, а перевірене
+              правило читабельності.
+            </li>
+            <li>
+              <strong>Номер несе адресу.</strong> Блок
+              <span class="mono">A21</span> — це другий дочірній блок усередині
+              блоку <span class="mono">A2</span>. За номером одразу видно, де ти
+              в ієрархії.
+            </li>
+            <li>
+              <strong>Межі узгоджені.</strong> Усі стрілки, що входили/виходили
+              з батьківського блоку, мають з'явитися й на дочірній діаграмі —
+              інакше модель «не збалансована».
+            </li>
+          </ul>
+        </div>
+
+        <details class="deep rise">
+          <summary>
+            <span class="plus"></span>Поглиблено: ICOM-коди, гілки та «тунельні»
+            стрілки<span class="tg mono">+ бонус</span>
+          </summary>
+          <div class="body">
+            <p>
+              <strong>ICOM-коди меж.</strong> Стрілки, що перетинають межу
+              діаграми (граничні), підписують кодом:
+              <span class="mono" style="color: var(--i)">I1</span>,
+              <span class="mono" style="color: var(--i)">I2</span> — входи,
+              <span class="mono" style="color: var(--c)">C1</span> — керування,
+              <span class="mono" style="color: var(--o)">O1</span> — виходи,
+              <span class="mono" style="color: var(--m)">M1</span> — механізми.
+              Так дочірню діаграму легко «пришити» до батьківського блоку: код
+              показує, до якого боку батька належить стрілка.
+            </p>
+            <p>
+              <strong>Розгалуження й злиття (fork / join).</strong> Одна стрілка
+              може роздвоїтись — коли той самий ресурс іде у два процеси
+              (працівники потрібні і на кухні, і в доставці). І навпаки — кілька
+              стрілок зливаються в одну.
+            </p>
+            <p>
+              <strong>Тунельні стрілки.</strong> Дужки «(» на кінці стрілки
+              означають «тунель»: стрілка є на цьому рівні, але навмисно не
+              показана на сусідньому — щоб не захаращувати діаграму дрібним
+              ресурсом, який присутній усюди (наприклад, електроенергія). Це
+              легальний спосіб сказати «так, воно є, але тут не важливе».
+            </p>
+            <p>
+              <strong>Ключове правило.</strong> IDEF0 принципово
+              <em>не</em> показує час і послідовність. Якщо на діаграмі
+              здається, що «спершу A1, потім A2» — це ілюзія від розташування.
+              Насправді стрілки описують лише
+              <em>залежності за даними й ресурсами</em>, а не «що після чого».
+              Для послідовності в часі існують інші нотації (IDEF3, BPMN).
+            </p>
+          </div>
+        </details>
+      </div>
+    </section>
+
+    <!-- ================= DFD ================= -->
+    <section class="band" id="dfd">
+      <div class="wrap">
+        <div class="sec-head rise">
+          <span class="eyebrow">Розділ 03 · Нотація</span>
+          <h2>DFD — діаграми потоків даних</h2>
+          <p>
+            <b class="mono">DFD</b> (Data Flow Diagram) — модель проєктування,
+            графічне представлення «потоків» даних в інформаційній системі. Якщо
+            IDEF0 відповідає на питання
+            <em>«які функції та з якими ресурсами»</em>, то DFD — на питання
+            <em>«звідки, куди й у якому вигляді рухаються дані»</em>.
+          </p>
+        </div>
+
+        <div class="prose rise">
+          <p>
+            DFD дивиться на систему як на мережу, якою
+            <strong>переміщуються та трансформуються дані</strong>. Тут немає
+            механізмів і керування у стилі IDEF0 — тут важливо,
+            <em>що за інформація</em> тече каналом і
+            <em>де вона зберігається</em>. Уся нотація складається лише з
+            <strong>чотирьох елементів</strong>.
+          </p>
+        </div>
+
+        <div
+          class="rise"
+          style="
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            flex-wrap: wrap;
+            margin-top: 8px;
+          "
+        >
+          <span
+            class="mono"
+            style="
+              font-size: 0.78rem;
+              color: var(--muted);
+              letter-spacing: 0.1em;
+            "
+            >НОТАЦІЯ:</span
+          >
+          <div
+            class="seg"
+            id="dfdSeg"
+            role="tablist"
+            aria-label="Вибір нотації DFD"
+          >
+            <button class="on" data-n="gane" role="tab" aria-selected="true">
+              Гейн–Сарсон
+            </button>
+            <button data-n="yourdon" role="tab" aria-selected="false">
+              Йордан–Де Марко
+            </button>
+          </div>
+          <span
+            class="mono"
+            id="dfdNote"
+            style="font-size: 0.76rem; color: var(--muted)"
+            >заокруглені прямокутники, відкриті сховища</span
+          >
+        </div>
+
+        <div class="dfd-grid rise" id="dfdGrid">
+          <div class="dfd-el">
+            <svg viewBox="0 0 120 60" data-el="process"></svg>
+            <span class="nm">01 · PROCESS</span>
+            <h4>Процес</h4>
+            <p>
+              Дія, що перетворює вхідні дані на вихідні. Позначається дієсловом:
+              «Оформити замовлення».
+            </p>
+          </div>
+          <div class="dfd-el">
+            <svg viewBox="0 0 120 60" data-el="entity"></svg>
+            <span class="nm">02 · EXTERNAL</span>
+            <h4>Зовнішня сутність</h4>
+            <p>
+              Джерело або приймач даних поза системою: клієнт, банк, кур'єр. Із
+              нею система обмінюється даними.
+            </p>
+          </div>
+          <div class="dfd-el">
+            <svg viewBox="0 0 120 60" data-el="store"></svg>
+            <span class="nm">03 · DATA STORE</span>
+            <h4>Сховище даних</h4>
+            <p>
+              Місце, де дані «лежать»: таблиця БД, файл, реєстр. Наприклад,
+              «Каталог страв».
+            </p>
+          </div>
+          <div class="dfd-el">
+            <svg viewBox="0 0 120 60" data-el="flow"></svg>
+            <span class="nm">04 · DATA FLOW</span>
+            <h4>Потік даних</h4>
+            <p>
+              Стрілка з підписом — які саме дані рухаються: «дані замовлення»,
+              «підтвердження оплати».
+            </p>
+          </div>
+        </div>
+
+        <div class="prose rise">
+          <h3><span class="num mono">3.1</span>Дві школи нотації</h3>
+          <p>
+            Історично склалися два майже однакові за змістом «діалекти».
+            <strong>Йордан–Де Марко</strong> малює процеси кружечками, а сховища
+            — двома паралельними лініями.
+            <strong>Гейн–Сарсон</strong> (популярніший у бізнес-аналізі)
+            використовує прямокутники із заокругленими кутами для процесів і
+            відкриті з одного боку прямокутники для сховищ. Перемкніть нотацію
+            вище — і форми елементів зміняться, а сенс лишиться той самий.
+          </p>
+
+          <h3><span class="num mono">3.2</span>Рівні деталізації</h3>
+          <p>
+            Як і IDEF0, DFD будується згори вниз.
+            <strong>Контекстна діаграма (рівень 0)</strong> — це один процес
+            «уся система» та зовнішні сутності навколо. Потім його розкривають у
+            <strong>діаграму рівня 1</strong> з кількома підпроцесами, далі —
+            рівень 2 тощо. Правило <strong>балансування</strong>: потоки, що
+            входять і виходять із процесу на верхньому рівні, мають повністю
+            збігатися з потоками на його деталізованій діаграмі.
+          </p>
+        </div>
+
+        <details class="deep rise">
+          <summary>
+            <span class="plus"></span>Поглиблено: класичні помилки в DFD<span
+              class="tg mono"
+              >+ бонус</span
+            >
+          </summary>
+          <div class="body">
+            <p>
+              <strong>«Чорна діра» (black hole).</strong> У процес дані входять,
+              але жоден потік із нього не виходить. Куди вони поділись? Логічна
+              помилка.
+            </p>
+            <p>
+              <strong>«Диво» (miracle / grey hole).</strong> Навпаки: із процесу
+              дані виходять, хоча всередину нічого достатнього не заходило.
+              Результат «з повітря».
+            </p>
+            <p>
+              <strong>Сховище ↔ сховище напряму.</strong> Два сховища не можуть
+              обмінюватись даними без процесу-посередника — дані самі себе не
+              переносять.
+            </p>
+            <p>
+              <strong>Зовнішня сутність ↔ сховище напряму.</strong> Клієнт не
+              «пише в базу» сам — між ними завжди має бути процес, що перевіряє
+              й записує дані.
+            </p>
+            <p>
+              Ці правила — не бюрократія: кожне з них ловить реальну діру в
+              майбутній системі ще на етапі схеми, коли виправлення коштує
+              кілька хвилин, а не тижні переробок.
+            </p>
+          </div>
+        </details>
+      </div>
+    </section>
+
+    <!-- ================= IDEF0 vs DFD ================= -->
+    <section class="band" id="versus">
+      <div class="wrap">
+        <div class="sec-head rise">
+          <span class="eyebrow">Розділ 04 · Порівняння</span>
+          <h2>IDEF0 vs DFD — коли що?</h2>
+          <p>
+            Найпоширеніша плутанина новачка — думати, що це «те саме, тільки
+            різні квадратики». Насправді вони відповідають на різні питання й
+            чудово працюють у парі.
+          </p>
+        </div>
+
+        <table class="cmp rise">
+          <thead>
+            <tr>
+              <th>Критерій</th>
+              <th>IDEF0</th>
+              <th>DFD</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Головне питання</td>
+              <td data-h="IDEF0">
+                Які функції виконує система і з якими ресурсами?
+              </td>
+              <td data-h="DFD">Як дані рухаються та зберігаються?</td>
+            </tr>
+            <tr>
+              <td>Що на стрілках</td>
+              <td data-h="IDEF0">
+                4 ролі: вхід, керування, вихід, механізм (ICOM)
+              </td>
+              <td data-h="DFD">Лише потоки даних (одна роль)</td>
+            </tr>
+            <tr>
+              <td>Керування й ресурси</td>
+              <td data-h="IDEF0">Показані явно (зверху та знизу)</td>
+              <td data-h="DFD">Не показуються взагалі</td>
+            </tr>
+            <tr>
+              <td>Сховища даних</td>
+              <td data-h="IDEF0">Немає окремого поняття</td>
+              <td data-h="DFD">Є — ключовий елемент</td>
+            </tr>
+            <tr>
+              <td>Час / послідовність</td>
+              <td data-h="IDEF0">Свідомо ігнорується</td>
+              <td data-h="DFD">Теж не про час, але потік натякає на напрям</td>
+            </tr>
+            <tr>
+              <td>Де сильна</td>
+              <td data-h="IDEF0">Опис бізнес-процесів «згори», межі системи</td>
+              <td data-h="DFD">Проєктування ІС, підготовка до схеми БД</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div class="def rise" style="margin-top: 34px">
+          На практиці їх часто поєднують: <b>IDEF0</b> задає «каркас» — які
+          функції існують і де межі системи. А <b>DFD</b> заглиблюється
+          всередину найінформаційніших функцій, готуючи ґрунт для проєктування
+          бази даних. Саме так зроблено й у практичній частині нижче.
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= ПІСОЧНИЦЯ ================= -->
+    <section class="band" id="sandbox">
+      <div class="wrap">
+        <div class="sec-head rise">
+          <span class="eyebrow">Розділ 05 · Практикум</span>
+          <h2>Зберіть свій блок</h2>
+          <p>
+            Найкращий спосіб запам'ятати ICOM — покрутити його руками. Вмикайте
+            й вимикайте стрілки та дивіться, як живе функціональний блок.
+            Спробуйте лишити блок зовсім без входу чи без виходу — і подумайте,
+            чи має він тоді сенс.
+          </p>
+        </div>
+
+        <div class="sandbox rise">
+          <div class="sb-stage">
+            <svg
+              class="sb-svg"
+              id="sbSvg"
+              viewBox="0 0 360 360"
+              role="img"
+              aria-label="Конструктор функціонального блоку"
+            >
+              <defs>
+                <marker
+                  id="sbI"
+                  markerWidth="8"
+                  markerHeight="8"
+                  refX="6.5"
+                  refY="4"
+                  orient="auto"
+                >
+                  <path d="M0 0 L8 4 L0 8 Z" fill="var(--i)" />
+                </marker>
+                <marker
+                  id="sbC"
+                  markerWidth="8"
+                  markerHeight="8"
+                  refX="6.5"
+                  refY="4"
+                  orient="auto"
+                >
+                  <path d="M0 0 L8 4 L0 8 Z" fill="var(--c)" />
+                </marker>
+                <marker
+                  id="sbO"
+                  markerWidth="8"
+                  markerHeight="8"
+                  refX="6.5"
+                  refY="4"
+                  orient="auto"
+                >
+                  <path d="M0 0 L8 4 L0 8 Z" fill="var(--o)" />
+                </marker>
+                <marker
+                  id="sbM"
+                  markerWidth="8"
+                  markerHeight="8"
+                  refX="6.5"
+                  refY="4"
+                  orient="auto"
+                >
+                  <path d="M0 0 L8 4 L0 8 Z" fill="var(--m)" />
+                </marker>
+              </defs>
+              <rect
+                x="120"
+                y="120"
+                width="120"
+                height="120"
+                rx="12"
+                fill="var(--bg3)"
+                stroke="var(--ink)"
+                stroke-width="2.5"
+              />
+              <text
+                x="180"
+                y="176"
+                text-anchor="middle"
+                style="
+                  font-family: &quot;IBM Plex Sans&quot;;
+                  font-weight: 600;
+                  font-size: 13px;
+                  fill: var(--ink);
+                "
+              >
+                Обробити
+              </text>
+              <text
+                x="180"
+                y="194"
+                text-anchor="middle"
+                style="
+                  font-family: &quot;IBM Plex Sans&quot;;
+                  font-weight: 600;
+                  font-size: 13px;
+                  fill: var(--ink);
+                "
+              >
+                замовлення
+              </text>
+              <text
+                x="228"
+                y="232"
+                text-anchor="middle"
+                style="
+                  font-family: &quot;IBM Plex Mono&quot;;
+                  font-size: 10px;
+                  fill: var(--muted);
+                  font-weight: 600;
+                "
+              >
+                A1
+              </text>
+              <g id="sbEls">
+                <path
+                  data-k="i"
+                  d="M20 180 H120"
+                  fill="none"
+                  stroke="var(--i)"
+                  stroke-width="3"
+                  stroke-linecap="round"
+                  marker-end="url(#sbI)"
+                />
+                <text
+                  data-k="i"
+                  x="20"
+                  y="170"
+                  style="
+                    font-family: &quot;IBM Plex Mono&quot;;
+                    font-size: 11px;
+                    fill: var(--i);
+                    font-weight: 600;
+                  "
+                >
+                  Orders
+                </text>
+                <path
+                  data-k="c"
+                  d="M180 20 V120"
+                  fill="none"
+                  stroke="var(--c)"
+                  stroke-width="3"
+                  stroke-linecap="round"
+                  marker-end="url(#sbC)"
+                />
+                <text
+                  data-k="c"
+                  x="188"
+                  y="36"
+                  style="
+                    font-family: &quot;IBM Plex Mono&quot;;
+                    font-size: 11px;
+                    fill: var(--c);
+                    font-weight: 600;
+                  "
+                >
+                  Rules
+                </text>
+                <path
+                  data-k="o"
+                  d="M240 180 H340"
+                  fill="none"
+                  stroke="var(--o)"
+                  stroke-width="3"
+                  stroke-linecap="round"
+                  marker-end="url(#sbO)"
+                />
+                <text
+                  data-k="o"
+                  x="340"
+                  y="170"
+                  text-anchor="end"
+                  style="
+                    font-family: &quot;IBM Plex Mono&quot;;
+                    font-size: 11px;
+                    fill: var(--o);
+                    font-weight: 600;
+                  "
+                >
+                  Receipt
+                </text>
+                <path
+                  data-k="m"
+                  d="M180 340 V240"
+                  fill="none"
+                  stroke="var(--m)"
+                  stroke-width="3"
+                  stroke-linecap="round"
+                  marker-end="url(#sbM)"
+                />
+                <text
+                  data-k="m"
+                  x="188"
+                  y="334"
+                  style="
+                    font-family: &quot;IBM Plex Mono&quot;;
+                    font-size: 11px;
+                    fill: var(--m);
+                    font-weight: 600;
+                  "
+                >
+                  Cashier
+                </text>
+              </g>
+            </svg>
+          </div>
+          <div class="sb-controls" id="sbControls">
+            <div class="sb-toggle" style="--clr: var(--i)">
+              <div class="lead">
+                <span class="dot"></span>
+                <div>
+                  <div class="nm">Вхід</div>
+                  <div class="sub">Orders — що обробляємо</div>
+                </div>
+              </div>
+              <div
+                class="switch"
+                role="switch"
+                aria-checked="true"
+                tabindex="0"
+                data-k="i"
+              ></div>
+            </div>
+            <div class="sb-toggle" style="--clr: var(--c)">
+              <div class="lead">
+                <span class="dot"></span>
+                <div>
+                  <div class="nm">Керування</div>
+                  <div class="sub">Rules — за якими правилами</div>
+                </div>
+              </div>
+              <div
+                class="switch"
+                role="switch"
+                aria-checked="true"
+                tabindex="0"
+                data-k="c"
+              ></div>
+            </div>
+            <div class="sb-toggle" style="--clr: var(--o)">
+              <div class="lead">
+                <span class="dot"></span>
+                <div>
+                  <div class="nm">Вихід</div>
+                  <div class="sub">Receipt — що отримали</div>
+                </div>
+              </div>
+              <div
+                class="switch"
+                role="switch"
+                aria-checked="true"
+                tabindex="0"
+                data-k="o"
+              ></div>
+            </div>
+            <div class="sb-toggle" style="--clr: var(--m)">
+              <div class="lead">
+                <span class="dot"></span>
+                <div>
+                  <div class="nm">Механізм</div>
+                  <div class="sub">Cashier — хто виконує</div>
+                </div>
+              </div>
+              <div
+                class="switch"
+                role="switch"
+                aria-checked="true"
+                tabindex="0"
+                data-k="m"
+              ></div>
+            </div>
+            <div
+              id="sbMsg"
+              class="mono"
+              style="
+                font-size: 0.8rem;
+                color: var(--muted);
+                padding: 6px 4px;
+                min-height: 40px;
+                line-height: 1.5;
+              "
+            ></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= ПРАКТИКА ================= -->
+    <section class="band" id="practice">
+      <div class="wrap">
+        <div class="sec-head rise">
+          <span class="eyebrow">Розділ 06 · Практика</span>
+          <h2>Практика: сервіс доставки їжі</h2>
+          <p>
+            Тепер застосуємо теорію до реального завдання. Нижче — повний
+            приклад системного аналізу предметної області, побудований у нотації
+            IDEF0. Усі схеми перемальовано «живими»: вони змінюють колір разом
+            із темою сайта, а на них можна навести курсор.
+          </p>
+        </div>
+
+        <div class="pract-intro rise">
+          <span class="eyebrow">Постановка задачі</span>
+          <p>
+            Для проєктування бази даних обрано область
+            <strong>доставки їжі</strong> (на кшталт відомих застосунків Glovo
+            та Bolt Food). Перед системним аналізом предметної області було
+            проведено огляд аналогів. На основі зібраної інформації виконано
+            системний аналіз за допомогою побудови діаграм у нотаціях
+            <strong>IDEF0</strong> та <strong>DFD</strong>.
+          </p>
+          <div class="apps">
+            <span>◒ Аналог: Glovo</span>
+            <span>◒ Аналог: Bolt Food</span>
+            <span>◆ Мета: проєкт БД</span>
+          </div>
+        </div>
+
+        <!-- ФІГУРА 1 -->
+        <figure class="figure rise">
+          <div class="fig-bar">
+            <span class="cap"
+              ><b>Рисунок 1.</b> Контекстна діаграма ·
+              <span class="mono">NODE A-0</span></span
+            >
+            <div class="fig-tools" id="fig1tools">
+              <button class="chip on" data-icom="all">Усі</button>
+              <button class="chip" data-icom="i">Вхід</button>
+              <button class="chip" data-icom="c">Керування</button>
+              <button class="chip" data-icom="o">Вихід</button>
+              <button class="chip" data-icom="m">Механізм</button>
+            </div>
+          </div>
+          <div class="stage">
+            <svg
+              class="diagram"
+              id="fig1"
+              viewBox="0 0 900 560"
+              role="img"
+              aria-label="Контекстна діаграма IDEF0 процесу доставки їжі"
+            >
+              <defs>
+                <marker
+                  id="a1i"
+                  markerWidth="10"
+                  markerHeight="10"
+                  refX="8"
+                  refY="5"
+                  orient="auto"
+                >
+                  <path d="M0 0 L10 5 L0 10 Z" fill="var(--i)" />
+                </marker>
+                <marker
+                  id="a1c"
+                  markerWidth="10"
+                  markerHeight="10"
+                  refX="8"
+                  refY="5"
+                  orient="auto"
+                >
+                  <path d="M0 0 L10 5 L0 10 Z" fill="var(--c)" />
+                </marker>
+                <marker
+                  id="a1o"
+                  markerWidth="10"
+                  markerHeight="10"
+                  refX="8"
+                  refY="5"
+                  orient="auto"
+                >
+                  <path d="M0 0 L10 5 L0 10 Z" fill="var(--o)" />
+                </marker>
+                <marker
+                  id="a1m"
+                  markerWidth="10"
+                  markerHeight="10"
+                  refX="8"
+                  refY="5"
+                  orient="auto"
+                >
+                  <path d="M0 0 L10 5 L0 10 Z" fill="var(--m)" />
+                </marker>
+              </defs>
+
+              <!-- центральний блок -->
+              <g class="box-grp">
+                <rect
+                  class="d-box"
+                  x="340"
+                  y="200"
+                  width="220"
+                  height="140"
+                  rx="4"
+                />
+                <text class="d-box-t" x="450" y="266" text-anchor="middle">
+                  Provide food
+                </text>
+                <text class="d-box-t" x="450" y="286" text-anchor="middle">
+                  delivering
+                </text>
+                <text class="d-node" x="548" y="332" text-anchor="end">A0</text>
+              </g>
+
+              <!-- INPUT -->
+              <g class="grp" data-icom="i">
+                <path
+                  class="d-flow fi"
+                  d="M110 235 H340"
+                  marker-end="url(#a1i)"
+                />
+                <path
+                  class="d-flow fi"
+                  d="M110 305 H340"
+                  marker-end="url(#a1i)"
+                />
+                <text class="d-lab li" x="108" y="228" text-anchor="start">
+                  Dishes
+                </text>
+                <text class="d-lab li" x="108" y="298" text-anchor="start">
+                  Orders
+                </text>
+              </g>
+              <!-- CONTROL -->
+              <g class="grp" data-icom="c">
+                <path
+                  class="d-flow fc"
+                  d="M450 70 V200"
+                  marker-end="url(#a1c)"
+                />
+                <text class="d-lab lc" x="450" y="58" text-anchor="middle">
+                  Management and accounting system
+                </text>
+              </g>
+              <!-- OUTPUT -->
+              <g class="grp" data-icom="o">
+                <path
+                  class="d-flow fo"
+                  d="M560 235 H800"
+                  marker-end="url(#a1o)"
+                />
+                <path
+                  class="d-flow fo"
+                  d="M560 305 H800"
+                  marker-end="url(#a1o)"
+                />
+                <text class="d-lab lo" x="802" y="228" text-anchor="end">
+                  Delivered orders
+                </text>
+                <text class="d-lab lo" x="802" y="298" text-anchor="end">
+                  Profit
+                </text>
+              </g>
+              <!-- MECHANISM -->
+              <g class="grp" data-icom="m">
+                <path
+                  class="d-flow fm"
+                  d="M395 500 V340"
+                  marker-end="url(#a1m)"
+                />
+                <path
+                  class="d-flow fm"
+                  d="M450 500 V340"
+                  marker-end="url(#a1m)"
+                />
+                <path
+                  class="d-flow fm"
+                  d="M505 500 V340"
+                  marker-end="url(#a1m)"
+                />
+                <text class="d-lab lm" x="395" y="522" text-anchor="middle">
+                  Vehicle
+                </text>
+                <text class="d-lab lm" x="450" y="540" text-anchor="middle">
+                  Employees
+                </text>
+                <text class="d-lab lm" x="505" y="522" text-anchor="middle">
+                  Bags
+                </text>
+              </g>
+            </svg>
+          </div>
+          <figcaption>
+            Рисунок 1 — Контекстна діаграма процесу діяльності підприємства
+          </figcaption>
+        </figure>
+
+        <div class="prose rise">
+          <p>
+            На <strong>рисунку 1</strong> ми бачимо блок основного процесу. До
+            нього підходять:
+            <b class="mono" style="color: var(--i)">входи</b> (Dishes, Orders),
+            <b class="mono" style="color: var(--o)">виходи</b> (Delivered
+            Orders, Profit),
+            <b class="mono" style="color: var(--c)">керування</b> (Management
+            and accounting system) та
+            <b class="mono" style="color: var(--m)">механізми</b> (Vehicle,
+            Employees, Bags). Це «нульовий рівень» — уся система як одна
+            функція. Далі ми відкриваємо цей блок.
+          </p>
+        </div>
+
+        <!-- ФІГУРА 2 -->
+        <figure class="figure rise">
+          <div class="fig-bar">
+            <span class="cap"
+              ><b>Рисунок 2.</b> Діаграма декомпозиції ·
+              <span class="mono">NODE A0</span></span
+            >
+            <div class="fig-tools" id="fig2tools">
+              <button class="chip on" data-icom="all">Усі</button>
+              <button class="chip" data-icom="i">Вхід</button>
+              <button class="chip" data-icom="c">Керування</button>
+              <button class="chip" data-icom="o">Вихід</button>
+              <button class="chip" data-icom="m">Механізм</button>
+            </div>
+          </div>
+          <div class="stage">
+            <svg
+              class="diagram"
+              id="fig2"
+              viewBox="0 0 1000 730"
+              role="img"
+              aria-label="Діаграма декомпозиції IDEF0 з трьома видами діяльності"
+            >
+              <defs>
+                <marker
+                  id="a2i"
+                  markerWidth="9"
+                  markerHeight="9"
+                  refX="7.5"
+                  refY="4.5"
+                  orient="auto"
+                >
+                  <path d="M0 0 L9 4.5 L0 9 Z" fill="var(--i)" />
+                </marker>
+                <marker
+                  id="a2c"
+                  markerWidth="9"
+                  markerHeight="9"
+                  refX="7.5"
+                  refY="4.5"
+                  orient="auto"
+                >
+                  <path d="M0 0 L9 4.5 L0 9 Z" fill="var(--c)" />
+                </marker>
+                <marker
+                  id="a2o"
+                  markerWidth="9"
+                  markerHeight="9"
+                  refX="7.5"
+                  refY="4.5"
+                  orient="auto"
+                >
+                  <path d="M0 0 L9 4.5 L0 9 Z" fill="var(--o)" />
+                </marker>
+                <marker
+                  id="a2m"
+                  markerWidth="9"
+                  markerHeight="9"
+                  refX="7.5"
+                  refY="4.5"
+                  orient="auto"
+                >
+                  <path d="M0 0 L9 4.5 L0 9 Z" fill="var(--m)" />
+                </marker>
+              </defs>
+
+              <!-- CONTROL bus -->
+              <g class="grp" data-icom="c" data-act="a1 a2 a3">
+                <path class="d-flow fc" d="M225 48 H775" />
+                <path
+                  class="d-flow fc"
+                  d="M225 48 V110"
+                  marker-end="url(#a2c)"
+                />
+                <path
+                  class="d-flow fc"
+                  d="M500 48 V290"
+                  marker-end="url(#a2c)"
+                />
+                <path
+                  class="d-flow fc"
+                  d="M775 48 V470"
+                  marker-end="url(#a2c)"
+                />
+                <text class="d-lab lc" x="300" y="38" text-anchor="start">
+                  Management and accounting system
+                </text>
+              </g>
+
+              <!-- INPUT: Dishes, Orders -->
+              <g class="grp" data-icom="i" data-act="a1">
+                <path
+                  class="d-flow fi"
+                  d="M15 140 H120"
+                  marker-end="url(#a2i)"
+                />
+                <path
+                  class="d-flow fi"
+                  d="M15 175 H120"
+                  marker-end="url(#a2i)"
+                />
+                <text class="d-lab li" x="13" y="133">Dishes</text>
+                <text class="d-lab li" x="13" y="168">Orders</text>
+              </g>
+
+              <!-- OUTPUT: Delivered orders, Profit -->
+              <g class="grp" data-icom="o" data-act="a1">
+                <path
+                  class="d-flow fo"
+                  d="M330 140 H985"
+                  marker-end="url(#a2o)"
+                />
+                <path
+                  class="d-flow fo"
+                  d="M330 175 H985"
+                  marker-end="url(#a2o)"
+                />
+                <text class="d-lab lo" x="983" y="132" text-anchor="end">
+                  Delivered orders
+                </text>
+                <text class="d-lab lo" x="983" y="167" text-anchor="end">
+                  Profit
+                </text>
+              </g>
+
+              <!-- GOALS: A3 -> A1 & A2 -->
+              <g class="grp" data-icom="i" data-act="a1 a2 a3">
+                <path
+                  class="d-flow fi"
+                  d="M760 580 V655 H75 V205 H120"
+                  marker-end="url(#a2i)"
+                />
+                <path
+                  class="d-flow fi"
+                  d="M75 385 H395"
+                  marker-end="url(#a2i)"
+                />
+                <text class="d-lab li" x="200" y="648">Goals</text>
+              </g>
+
+              <!-- REPORTS: A2 -> A3 -->
+              <g class="grp" data-icom="i" data-act="a2 a3">
+                <path
+                  class="d-flow fi"
+                  d="M605 345 H645 V515 H670"
+                  marker-end="url(#a2i)"
+                />
+                <text class="d-lab li" x="612" y="337">Reports</text>
+              </g>
+
+              <!-- SUPPORT ACTIVITIES (mechanism) A2 -> A1 & A3 -->
+              <g class="grp" data-icom="m" data-act="a1 a2 a3">
+                <path
+                  class="d-flow fm"
+                  d="M455 400 V692 H225 V220"
+                  marker-end="url(#a2m)"
+                />
+                <path
+                  class="d-flow fm"
+                  d="M455 692 H725 V580"
+                  marker-end="url(#a2m)"
+                />
+                <text class="d-lab lm" x="460" y="712">
+                  Support Activities (process)
+                </text>
+              </g>
+
+              <!-- MECHANISM external into A1 -->
+              <g class="grp" data-icom="m" data-act="a1">
+                <path
+                  class="d-flow fm"
+                  d="M165 300 V220"
+                  marker-end="url(#a2m)"
+                />
+                <path
+                  class="d-flow fm"
+                  d="M290 300 V220"
+                  marker-end="url(#a2m)"
+                />
+                <text class="d-lab lm" x="165" y="318" text-anchor="middle">
+                  Vehicle, Bags
+                </text>
+                <text class="d-lab lm" x="290" y="318" text-anchor="middle">
+                  Employees, IoT
+                </text>
+              </g>
+              <!-- MECHANISM Employees -> A2 -->
+              <g class="grp" data-icom="m" data-act="a2">
+                <path
+                  class="d-flow fm"
+                  d="M500 470 V400"
+                  marker-end="url(#a2m)"
+                />
+                <text class="d-lab lm" x="500" y="488" text-anchor="middle">
+                  Employees
+                </text>
+              </g>
+              <!-- MECHANISM Employees -> A3 -->
+              <g class="grp" data-icom="m" data-act="a3">
+                <path
+                  class="d-flow fm"
+                  d="M835 650 V580"
+                  marker-end="url(#a2m)"
+                />
+                <text class="d-lab lm" x="835" y="668" text-anchor="middle">
+                  Employees
+                </text>
+              </g>
+
+              <!-- BOXES -->
+              <g class="box-grp" data-act="a1">
+                <rect
+                  class="d-box"
+                  x="120"
+                  y="110"
+                  width="210"
+                  height="110"
+                  rx="4"
+                />
+                <text class="d-box-t" x="225" y="170" text-anchor="middle">
+                  Main activities
+                </text>
+                <text class="d-node" x="322" y="212" text-anchor="end">A1</text>
+              </g>
+              <g class="box-grp" data-act="a2">
+                <rect
+                  class="d-box"
+                  x="395"
+                  y="290"
+                  width="210"
+                  height="110"
+                  rx="4"
+                />
+                <text class="d-box-t" x="500" y="350" text-anchor="middle">
+                  Support activities
+                </text>
+                <text class="d-node" x="597" y="392" text-anchor="end">A2</text>
+              </g>
+              <g class="box-grp" data-act="a3">
+                <rect
+                  class="d-box"
+                  x="670"
+                  y="470"
+                  width="210"
+                  height="110"
+                  rx="4"
+                />
+                <text class="d-box-t" x="775" y="530" text-anchor="middle">
+                  Management activities
+                </text>
+                <text class="d-node" x="872" y="572" text-anchor="end">A3</text>
+              </g>
+            </svg>
+          </div>
+          <figcaption>
+            Рисунок 2 — Діаграма декомпозиції основного процесу діяльності
+            підприємства
+          </figcaption>
+        </figure>
+
+        <div class="prose rise">
+          <p>
+            На <strong>рисунку 2</strong> основний процес розкладено на
+            <strong>три ключові типи діяльності</strong>:
+            <b style="color: var(--o)">Main</b>,
+            <b style="color: var(--i)">Support</b> та
+            <b style="color: var(--m)">Management</b> activities. Зверніть увагу
+            на <em>зворотні зв'язки</em>:
+            <b class="mono">Management</b> виробляє цілі (<span
+              class="mono"
+              style="color: var(--i)"
+              >Goals</span
+            >), які керують основною й допоміжною діяльністю;
+            <b class="mono">Support</b> формує звіти (<span
+              class="mono"
+              style="color: var(--i)"
+              >Reports</span
+            >) для керівництва та надає процес підтримки (<span
+              class="mono"
+              style="color: var(--m)"
+              >Support Activities</span
+            >) як механізм. Натисніть на картку нижче — і на схемі підсвітяться
+            саме її зв'язки.
+          </p>
+        </div>
+
+        <div class="act-cards rise" id="actCards">
+          <div class="act" data-act="a1">
+            <div class="an">БЛОК A1 · ОСНОВНА</div>
+            <h4>Main activities</h4>
+            <div class="row i">
+              <span class="k">IN</span
+              ><span class="v">Dishes, Orders, Goals</span>
+            </div>
+            <div class="row o">
+              <span class="k">OUT</span
+              ><span class="v">Delivered Orders, Profit</span>
+            </div>
+            <div class="row c">
+              <span class="k">CTRL</span
+              ><span class="v">Management and accounting system</span>
+            </div>
+            <div class="row m">
+              <span class="k">MECH</span
+              ><span class="v"
+                >Vehicle, Employees, Bags, IoT, Support Activities</span
+              >
+            </div>
+          </div>
+          <div class="act" data-act="a2">
+            <div class="an">БЛОК A2 · ДОПОМІЖНА</div>
+            <h4>Support activities</h4>
+            <div class="row i">
+              <span class="k">IN</span><span class="v">Goals</span>
+            </div>
+            <div class="row o">
+              <span class="k">OUT</span
+              ><span class="v">Reports, Support Activities (process)</span>
+            </div>
+            <div class="row c">
+              <span class="k">CTRL</span
+              ><span class="v">Management and accounting system</span>
+            </div>
+            <div class="row m">
+              <span class="k">MECH</span><span class="v">Employees</span>
+            </div>
+          </div>
+          <div class="act" data-act="a3">
+            <div class="an">БЛОК A3 · КЕРІВНА</div>
+            <h4>Management activities</h4>
+            <div class="row i">
+              <span class="k">IN</span><span class="v">Reports</span>
+            </div>
+            <div class="row o">
+              <span class="k">OUT</span><span class="v">Goals</span>
+            </div>
+            <div class="row c">
+              <span class="k">CTRL</span
+              ><span class="v">Management and accounting system</span>
+            </div>
+            <div class="row m">
+              <span class="k">MECH</span
+              ><span class="v">Employees, Support Activities (process)</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= КВІЗ ================= -->
+    <section class="band" id="quiz">
+      <div class="wrap">
+        <div
+          class="sec-head rise"
+          style="text-align: center; margin-left: auto; margin-right: auto"
+        >
+          <span class="eyebrow" style="justify-content: center"
+            >Розділ 07 · Самоперевірка</span
+          >
+          <h2>Перевірте себе</h2>
+          <p style="margin-left: auto; margin-right: auto">
+            П'ять коротких питань. Обирайте відповідь — і одразу побачите, чи
+            вгадали, з поясненням.
+          </p>
+        </div>
+
+        <div class="quiz rise" id="quizBox">
+          <div class="q" data-correct="1">
+            <div class="qn">ПИТАННЯ 01</div>
+            <div class="qt">Що показують стрілки в IDEF0?</div>
+            <div class="opts">
+              <button class="opt">
+                <span class="mk">А</span>Послідовність виконання робіт у часі
+              </button>
+              <button class="opt">
+                <span class="mk">Б</span>Логічні зв'язки між роботами (дані та
+                ресурси)
+              </button>
+              <button class="opt">
+                <span class="mk">В</span>Фізичне розташування обладнання на
+                підприємстві
+              </button>
+            </div>
+            <div class="exp">
+              <b>IDEF0 не про час.</b> Вона фіксує логічні залежності: що є
+              входом, керуванням, виходом чи механізмом. Послідовність у часі
+              описують інші нотації (IDEF3, BPMN).
+            </div>
+          </div>
+
+          <div class="q" data-correct="2">
+            <div class="qn">ПИТАННЯ 02</div>
+            <div class="qt">
+              З якого боку блоку заходить
+              <b style="color: var(--c)">керування</b> (Control)?
+            </div>
+            <div class="opts">
+              <button class="opt"><span class="mk">А</span>Зліва</button>
+              <button class="opt"><span class="mk">Б</span>Знизу</button>
+              <button class="opt"><span class="mk">В</span>Зверху</button>
+            </div>
+            <div class="exp">
+              <b>Керування — завжди зверху.</b> Це правила, стандарти й
+              обмеження. Зліва — вхід (I), знизу — механізм (M), справа — вихід
+              (O).
+            </div>
+          </div>
+
+          <div class="q" data-correct="1">
+            <div class="qn">ПИТАННЯ 03</div>
+            <div class="qt">
+              У чому різниця між <b style="color: var(--i)">входом</b> і
+              <b style="color: var(--m)">механізмом</b>?
+            </div>
+            <div class="opts">
+              <button class="opt">
+                <span class="mk">А</span>Вхід перетворюється й зникає в
+                результаті, а механізм лишається
+              </button>
+              <button class="opt">
+                <span class="mk">Б</span>Це те саме, просто малюються з різних
+                боків
+              </button>
+              <button class="opt">
+                <span class="mk">В</span>Механізм — це завжди люди, а вхід —
+                завжди документи
+              </button>
+            </div>
+            <div class="exp">
+              <b>Ключ — доля ресурсу.</b> Страва (вхід) стає доставленим
+              замовленням і «зникає». Кур'єр (механізм) після доставки
+              залишається і може виконати наступну роботу.
+            </div>
+          </div>
+
+          <div class="q" data-correct="3">
+            <div class="qn">ПИТАННЯ 04</div>
+            <div class="qt">
+              Який елемент є <b>лише</b> в DFD, але відсутній у класичному
+              IDEF0?
+            </div>
+            <div class="opts">
+              <button class="opt">
+                <span class="mk">А</span>Функціональний блок
+              </button>
+              <button class="opt"><span class="mk">Б</span>Стрілка</button>
+              <button class="opt">
+                <span class="mk">В</span>Сховище даних (data store)
+              </button>
+            </div>
+            <div class="exp">
+              <b>Сховище даних</b> — суто DFD-елемент (таблиця БД, файл,
+              реєстр). IDEF0 не має окремого поняття для «місця, де лежать
+              дані».
+            </div>
+          </div>
+
+          <div class="q" data-correct="2">
+            <div class="qn">ПИТАННЯ 05</div>
+            <div class="qt">
+              У практичному прикладі блок
+              <b class="mono">Management activities</b> виробляє
+              <span class="mono" style="color: var(--i)">Goals</span>. Куди вони
+              йдуть?
+            </div>
+            <div class="opts">
+              <button class="opt">
+                <span class="mk">А</span>Одразу до клієнта як доставлене
+                замовлення
+              </button>
+              <button class="opt">
+                <span class="mk">Б</span>Як вхід до Main та Support activities
+              </button>
+              <button class="opt">
+                <span class="mk">В</span>У сховище даних і більше нікуди
+              </button>
+            </div>
+            <div class="exp">
+              <b>Це зворотний зв'язок.</b> Цілі (Goals) від керівництва стають
+              входом для основної та допоміжної діяльності — класична петля
+              управління на діаграмі декомпозиції.
+            </div>
+          </div>
+
+          <div class="quiz-score" id="quizScore"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= ФУТЕР ================= -->
+    <footer class="foot">
+      <div class="wrap">
+        <div class="refs">
+          <h4>Джерела та примітки</h4>
+          <p>
+            [1] IDEF0 — методологія функціонального моделювання й графічного
+            опису процесів (стандарт FIPS 183 / SADT).
+          </p>
+          <p>
+            [2] DFD — графічне представлення потоків даних в інформаційній
+            системі (нотації Йордан–Де Марко, Гейн–Сарсон).
+          </p>
+          <p style="margin-top: 14px; color: var(--ink2)">
+            Created by Gleb Kievsky.
+          </p>
+        </div>
+        <div class="sig">
+          IDEF0 · DFD<br />
+          ІНТЕРАКТИВНИЙ КОНСПЕКТ<br />
+          <span style="color: var(--o)">◆ Побудовано в рамках курсу ООП</span>
+        </div>
+      </div>
+    </footer>
+
+    <script>
+      (function () {
+        "use strict";
+        var root = document.documentElement;
+        var reduce = window.matchMedia(
+          "(prefers-reduced-motion: reduce)",
+        ).matches;
+        var mq = window.matchMedia("(prefers-color-scheme: dark)");
+
+        /* ============ ТЕМА ============ */
+        var mode = window.__themeMode || "auto";
+        var bulb = document.getElementById("bulbBtn");
+        var autoBtn = document.getElementById("autoBtn");
+        function save() {
+          try {
+            localStorage.setItem("idef-theme", mode);
+          } catch (e) {}
+        }
+        function resolved() {
+          return mode === "auto" ? (mq.matches ? "dark" : "light") : mode;
+        }
+        function apply() {
+          root.setAttribute("data-theme", resolved());
+          autoBtn.setAttribute("aria-pressed", mode === "auto");
+          bulb.setAttribute(
+            "aria-label",
+            "Зараз тема " + resolved() + ". Перемкнути.",
+          );
+        }
+        apply();
+        bulb.addEventListener("click", function () {
+          mode = resolved() === "light" ? "dark" : "light";
+          save();
+          apply();
+        });
+        autoBtn.addEventListener("click", function () {
+          mode = mode === "auto" ? resolved() : "auto";
+          save();
+          apply();
+        });
+        mq.addEventListener("change", function () {
+          if (mode === "auto") apply();
+        });
+        /* увімкнути плавні переходи лише після першого рендеру */
+        requestAnimationFrame(function () {
+          setTimeout(function () {
+            document.body.classList.add("theme-anim");
+          }, 60);
+        });
+
+        /* ============ ПРОГРЕС + СТІКІ ТОПБАР ============ */
+        var progress = document.getElementById("progress");
+        var topbar = document.getElementById("topbar");
+        function onScroll() {
+          var h = document.documentElement;
+          var max = h.scrollHeight - h.clientHeight;
+          var p = max > 0 ? (h.scrollTop / max) * 100 : 0;
+          progress.style.width = p + "%";
+          topbar.classList.toggle("stuck", h.scrollTop > 10);
+        }
+        document.addEventListener("scroll", onScroll, { passive: true });
+        onScroll();
+
+        /* ============ REVEAL ON SCROLL ============ */
+        var rises = document.querySelectorAll(".rise");
+        if ("IntersectionObserver" in window && !reduce) {
+          var io = new IntersectionObserver(
+            function (ents) {
+              ents.forEach(function (e) {
+                if (e.isIntersecting) {
+                  e.target.classList.add("in");
+                  io.unobserve(e.target);
+                }
+              });
+            },
+            { threshold: 0.12, rootMargin: "0px 0px -40px 0px" },
+          );
+          rises.forEach(function (el) {
+            io.observe(el);
+          });
+        } else {
+          rises.forEach(function (el) {
+            el.classList.add("in");
+          });
+        }
+
+        /* ============ SCROLL SPY (точки) ============ */
+        var dotLinks = Array.prototype.slice.call(
+          document.querySelectorAll(".dots a"),
+        );
+        var sections = dotLinks.map(function (a) {
+          return document.querySelector(a.getAttribute("href"));
+        });
+        if ("IntersectionObserver" in window) {
+          var spy = new IntersectionObserver(
+            function (ents) {
+              ents.forEach(function (e) {
+                if (e.isIntersecting) {
+                  var id = "#" + e.target.id;
+                  dotLinks.forEach(function (a) {
+                    a.classList.toggle("on", a.getAttribute("href") === id);
+                  });
+                }
+              });
+            },
+            { threshold: 0.35, rootMargin: "-30% 0px -45% 0px" },
+          );
+          sections.forEach(function (s) {
+            if (s) spy.observe(s);
+          });
+        }
+
+        /* ============ HERO: інтерактивний ICOM-блок ============ */
+        var icomSvg = document.getElementById("icomSvg");
+        var icomInfo = document.getElementById("icomInfo");
+        var ICOM = {
+          i: {
+            c: "var(--i)",
+            t: "I · INPUT",
+            h: "Вхід",
+            p: "Те, що процес споживає й перетворює на результат. Заходить зліва. Наприклад — страви та замовлення.",
+          },
+          c: {
+            c: "var(--c)",
+            t: "C · CONTROL",
+            h: "Керування",
+            p: "Правила, стандарти й обмеження, за якими працює функція. Заходить зверху й не витрачається.",
+          },
+          o: {
+            c: "var(--o)",
+            t: "O · OUTPUT",
+            h: "Вихід",
+            p: "Результат роботи. Виходить справа й часто стає входом наступного блоку.",
+          },
+          m: {
+            c: "var(--m)",
+            t: "M · MECHANISM",
+            h: "Механізм",
+            p: "Ресурси, що виконують роботу, але лишаються після неї: люди, транспорт, обладнання, ПЗ.",
+          },
+        };
+        function setInfo(k) {
+          var d = ICOM[k];
+          if (!d) {
+            icomInfo.innerHTML =
+              '<span class="icom-hint">Наведіть або торкніться будь-якої стрілки, щоб дізнатись, що вона означає в IDEF0 →</span>';
+            return;
+          }
+          icomInfo.innerHTML =
+            '<span class="tag" style="color:' +
+            d.c +
+            '">' +
+            d.t +
+            "</span><h4>" +
+            d.h +
+            "</h4><p>" +
+            d.p +
+            "</p>";
+        }
+        function activate(k) {
+          icomSvg.classList.add("has-active");
+          icomSvg.querySelectorAll(".icom-g").forEach(function (g) {
+            g.classList.toggle("active", g.getAttribute("data-k") === k);
+          });
+          setInfo(k);
+        }
+        function clearActive() {
+          icomSvg.classList.remove("has-active");
+          icomSvg.querySelectorAll(".icom-g").forEach(function (g) {
+            g.classList.remove("active");
+          });
+        }
+        icomSvg.querySelectorAll(".icom-hit").forEach(function (hit) {
+          var k = hit.getAttribute("data-k");
+          hit.addEventListener("mouseenter", function () {
+            activate(k);
+          });
+          hit.addEventListener("click", function () {
+            activate(k);
+          });
+          hit.addEventListener("focus", function () {
+            activate(k);
+          });
+          hit.setAttribute("tabindex", "0");
+          hit.setAttribute("role", "button");
+          hit.setAttribute("aria-label", ICOM[k].h);
+        });
+        icomSvg.addEventListener("mouseleave", clearActive);
+        /* анімація промальовування */
+        var arrows = icomSvg.querySelectorAll(".icom-arrow");
+        if (reduce) {
+          arrows.forEach(function (a) {
+            a.style.transition = "none";
+            a.style.strokeDashoffset = "0";
+          });
+        } else {
+          var drawObs = new IntersectionObserver(
+            function (ents) {
+              ents.forEach(function (e) {
+                if (e.isIntersecting) {
+                  icomSvg.classList.add("drawn");
+                  drawObs.disconnect();
+                }
+              });
+            },
+            { threshold: 0.3 },
+          );
+          drawObs.observe(icomSvg);
+        }
+
+        /* ============ DFD notation explorer ============ */
+        function dfdMarkup(el, n) {
+          var arr =
+            '<defs><marker id="dfdArr" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8 Z" fill="var(--m)"/></marker></defs>';
+          if (el === "process") {
+            return n === "gane"
+              ? '<rect class="dfd-shape" x="16" y="10" width="88" height="40" rx="13"/><text class="dfd-txt" x="60" y="34" text-anchor="middle">Оформити</text>'
+              : '<circle class="dfd-shape" cx="60" cy="30" r="23"/><text class="dfd-txt" x="60" y="34" text-anchor="middle">P1</text>';
+          }
+          if (el === "entity") {
+            return n === "gane"
+              ? '<rect x="26" y="14" width="80" height="40" fill="var(--m)" opacity=".18"/><rect class="dfd-shape" x="20" y="8" width="80" height="40"/><text class="dfd-txt" x="60" y="32" text-anchor="middle">Client</text>'
+              : '<rect class="dfd-shape" x="22" y="10" width="76" height="40"/><text class="dfd-txt" x="60" y="34" text-anchor="middle">Client</text>';
+          }
+          if (el === "store") {
+            return n === "gane"
+              ? '<rect class="dfd-shape" x="16" y="12" width="18" height="36"/><line class="dfd-shape" x1="34" y1="12" x2="106" y2="12"/><line class="dfd-shape" x1="34" y1="48" x2="106" y2="48"/><text class="dfd-txt" x="70" y="34" text-anchor="middle">Dishes</text>'
+              : '<line class="dfd-shape" x1="16" y1="16" x2="104" y2="16"/><line class="dfd-shape" x1="16" y1="44" x2="104" y2="44"/><text class="dfd-txt" x="60" y="34" text-anchor="middle">D1 Dishes</text>';
+          }
+          if (el === "flow") {
+            return (
+              arr +
+              '<line class="dfd-flowline" x1="14" y1="34" x2="100" y2="34"/><text class="dfd-txt" x="57" y="22" text-anchor="middle">order data</text>'
+            );
+          }
+          return "";
+        }
+        function renderDFD(n) {
+          document
+            .querySelectorAll("#dfdGrid svg[data-el]")
+            .forEach(function (svg) {
+              svg.innerHTML = dfdMarkup(svg.getAttribute("data-el"), n);
+            });
+          document.getElementById("dfdNote").textContent =
+            n === "gane"
+              ? "заокруглені прямокутники, відкриті сховища"
+              : "кружечки-процеси, паралельні лінії сховищ";
+        }
+        renderDFD("gane");
+        document
+          .getElementById("dfdSeg")
+          .addEventListener("click", function (e) {
+            var b = e.target.closest("button");
+            if (!b) return;
+            this.querySelectorAll("button").forEach(function (x) {
+              x.classList.remove("on");
+              x.setAttribute("aria-selected", "false");
+            });
+            b.classList.add("on");
+            b.setAttribute("aria-selected", "true");
+            renderDFD(b.getAttribute("data-n"));
+          });
+
+        /* ============ ПІСОЧНИЦЯ ============ */
+        var sbSvg = document.getElementById("sbSvg");
+        var sbMsg = document.getElementById("sbMsg");
+        function sbUpdate() {
+          var state = {};
+          document
+            .querySelectorAll("#sbControls .switch")
+            .forEach(function (sw) {
+              state[sw.getAttribute("data-k")] =
+                sw.getAttribute("aria-checked") === "true";
+            });
+          sbSvg.querySelectorAll("#sbEls [data-k]").forEach(function (el) {
+            el.style.display = state[el.getAttribute("data-k")] ? "" : "none";
+          });
+          var msg = "";
+          if (!state.i && !state.o)
+            msg =
+              "Без входу й виходу блок нічого не робить — це вже не функція.";
+          else if (!state.i)
+            msg =
+              "Немає входу, але є вихід? Результат «з повітря» — у DFD це назвали б «дивом».";
+          else if (!state.o)
+            msg =
+              "Вхід є, а виходу нема — куди зникає результат? Класична «чорна діра».";
+          else if (!state.m)
+            msg = "Немає механізму: незрозуміло, ХТО чи ЧИМ виконує роботу.";
+          else if (!state.c)
+            msg = "Без керування функція працює без правил і стандартів.";
+          else msg = "Повний коректний блок: усі чотири ролі ICOM на місці. ✓";
+          sbMsg.textContent = msg;
+        }
+        document.querySelectorAll("#sbControls .switch").forEach(function (sw) {
+          function toggle() {
+            sw.setAttribute(
+              "aria-checked",
+              sw.getAttribute("aria-checked") === "true" ? "false" : "true",
+            );
+            sbUpdate();
+          }
+          sw.addEventListener("click", toggle);
+          sw.addEventListener("keydown", function (e) {
+            if (e.key === " " || e.key === "Enter") {
+              e.preventDefault();
+              toggle();
+            }
+          });
+        });
+        sbUpdate();
+
+        /* ============ ФІЛЬТРИ ICOM на схемах ============ */
+        function wireFilter(toolsId, diagId) {
+          var tools = document.getElementById(toolsId);
+          var diag = document.getElementById(diagId);
+          if (!tools || !diag) return;
+          tools.addEventListener("click", function (e) {
+            var b = e.target.closest(".chip");
+            if (!b) return;
+            tools.querySelectorAll(".chip").forEach(function (c) {
+              c.classList.remove("on");
+            });
+            b.classList.add("on");
+            var k = b.getAttribute("data-icom");
+            /* скинути підсвітку карток */
+            document.querySelectorAll(".act").forEach(function (a) {
+              a.classList.remove("active");
+            });
+            if (k === "all") {
+              diag.classList.remove("filtered");
+              diag.querySelectorAll(".grp").forEach(function (g) {
+                g.classList.remove("show");
+              });
+              return;
+            }
+            diag.classList.add("filtered");
+            diag.querySelectorAll(".grp").forEach(function (g) {
+              g.classList.toggle("show", g.getAttribute("data-icom") === k);
+            });
+          });
+        }
+        wireFilter("fig1tools", "fig1");
+        wireFilter("fig2tools", "fig2");
+
+        /* ============ КАРТКИ ДІЯЛЬНОСТІ -> підсвітка на схемі ============ */
+        var fig2 = document.getElementById("fig2");
+        var cards = document.querySelectorAll("#actCards .act");
+        cards.forEach(function (card) {
+          card.addEventListener("click", function () {
+            var act = card.getAttribute("data-act");
+            var already = card.classList.contains("active");
+            cards.forEach(function (c) {
+              c.classList.remove("active");
+            });
+            /* скинути ICOM-чіпи fig2 на "Усі" */
+            var t = document.getElementById("fig2tools");
+            t.querySelectorAll(".chip").forEach(function (c) {
+              c.classList.toggle("on", c.getAttribute("data-icom") === "all");
+            });
+            if (already) {
+              fig2.classList.remove("filtered");
+              fig2.querySelectorAll(".grp,.box-grp").forEach(function (g) {
+                g.classList.remove("show");
+              });
+              return;
+            }
+            card.classList.add("active");
+            fig2.classList.add("filtered");
+            fig2.querySelectorAll(".grp,.box-grp").forEach(function (g) {
+              var a = g.getAttribute("data-act") || "";
+              g.classList.toggle("show", a.split(" ").indexOf(act) !== -1);
+            });
+          });
+        });
+        /* box-grp теж підпадає під .filtered у fig2: додамо правило через клас show */
+        var st = document.createElement("style");
+        st.textContent =
+          "#fig2.filtered .box-grp{opacity:.14;transition:opacity .25s}#fig2.filtered .box-grp.show{opacity:1}";
+        document.head.appendChild(st);
+
+        /* ============ КВІЗ ============ */
+        var answered = 0,
+          correctCount = 0,
+          totalQ = document.querySelectorAll("#quizBox .q").length;
+        var scoreEl = document.getElementById("quizScore");
+        document.querySelectorAll("#quizBox .q").forEach(function (q) {
+          var correct = parseInt(q.getAttribute("data-correct"), 10);
+          var opts = q.querySelectorAll(".opt");
+          var exp = q.querySelector(".exp");
+          opts.forEach(function (opt, idx) {
+            opt.addEventListener("click", function () {
+              if (q.classList.contains("done")) return;
+              q.classList.add("done");
+              var chosen = idx + 1;
+              opts.forEach(function (o, i) {
+                o.disabled = true;
+                if (i + 1 === correct) o.classList.add("correct");
+              });
+              if (chosen === correct) {
+                correctCount++;
+              } else {
+                opt.classList.add("wrong");
+              }
+              exp.classList.add("show");
+              answered++;
+              if (answered === totalQ) {
+                scoreEl.classList.add("show");
+                scoreEl.innerHTML =
+                  "Результат: <span>" +
+                  correctCount +
+                  " / " +
+                  totalQ +
+                  "</span> — " +
+                  (correctCount === totalQ
+                    ? "бездоганно! ◆"
+                    : correctCount >= totalQ - 1
+                      ? "майже ідеально ◒"
+                      : correctCount >= 3
+                        ? "непогано, є куди рости"
+                        : "варто перечитати теорію вище");
+                scoreEl.scrollIntoView({
+                  behavior: reduce ? "auto" : "smooth",
+                  block: "center",
+                });
+              }
+            });
+          });
+        });
+      })();
+    </script>
+  </body>
+</html>
